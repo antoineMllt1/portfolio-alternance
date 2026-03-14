@@ -18,7 +18,9 @@ import {
   MessageSquare,
   Briefcase,
   Wrench,
-  LineChart
+  LineChart,
+  ChevronDown,
+  ShieldQuestion
 } from 'lucide-react';
 
 // Animation variants
@@ -53,7 +55,7 @@ export default function App() {
 
   const t = {
     fr: {
-      nav: { projects: "Projets", about: "À propos", contact: "Contact" },
+      nav: { projects: "Projets", about: "À propos", contact: "Contact", fit: "Je fit quel job ?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
         title: <>Maîtriser vos données pour libérer <span className="italic text-terracotta font-medium">la puissance de l'IA.</span></>,
@@ -100,8 +102,30 @@ export default function App() {
           demo: "Voir la démo",
           arch: "Architecture n8n",
           privacy: "Aperçu Confidentiel",
-          resultLabel: "Résultat"
+          noData: "Pourquoi pas de données ?",
+          resultLabel: "Résultat",
+          roleLabel: "Poste occupé",
+          sectorLabel: "Secteur",
+          githubLink: "GitHub du Projet",
+          externalLink: "Voir le Projet"
         }
+      },
+      recruiter: {
+        filterLabel: "Filtrer par besoin :",
+        all: "Tous les projets",
+        roles: {
+          automation: "IA & Automation",
+          data: "Data & BI",
+          pm: "Product & Dev IA"
+        }
+      },
+      faq: {
+        title: "Questions en Entreprise",
+        sub: "Problématiques concrètes résolues dans ce portfolio.",
+        q1: "Comment traiter des volumes de données ?",
+        q2: "Comment automatiser ma prospection ?",
+        q3: "Comment piloter ma rentabilité ?",
+        q4: "Comment sécuriser mes flux ?"
       },
       contact: {
         title: "Démarrons quelque chose d'incroyable",
@@ -122,7 +146,7 @@ export default function App() {
       }
     },
     en: {
-      nav: { projects: "Projects", about: "About", contact: "Contact" },
+      nav: { projects: "Projects", about: "About", contact: "Contact", fit: "Which job do I fit?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
         title: <>Master Your Data to Unlock <span className="italic text-terracotta font-medium">AI's Potential.</span></>,
@@ -155,15 +179,6 @@ export default function App() {
         cta: "Get my free audit",
         success: "Sent! I'll get back to you with a feasibility analysis soon."
       },
-      simulator: {
-        title: "Concrete AI Impact",
-        sub: "Simulate time savings for your team",
-        label1: "Repetitive tasks / week",
-        label2: "Minutes saved per task",
-        resultLabel: "Massive productivity gain",
-        resultUnit: "Days saved / year",
-        cta: "Unlock this time now"
-      },
       projects: {
         tag: "Case Studies",
         sectionTitle: <>Impact-First <span className="italic text-navy/70">Portfolio</span>.</>,
@@ -178,8 +193,30 @@ export default function App() {
           demo: "Watch Demo",
           arch: "n8n Architecture",
           privacy: "Confidential Overview",
-          resultLabel: "Result"
+          noData: "Why no real data?",
+          resultLabel: "Result",
+          roleLabel: "Role",
+          sectorLabel: "Sector",
+          githubLink: "Project GitHub",
+          externalLink: "See Project"
         }
+      },
+      recruiter: {
+        filterLabel: "Filter by need:",
+        all: "All Projects",
+        roles: {
+          automation: "AI & Automation",
+          data: "Data & BI",
+          pm: "Product & AI Dev"
+        }
+      },
+      faq: {
+        title: "Enterprise Challenges",
+        sub: "How my projects address real business issues.",
+        q1: "How to process massive data volumes?",
+        q2: "How to automate lead generation?",
+        q3: "How to track profitability in real-time?",
+        q4: "How to secure financial workflows?"
       },
       contact: {
         title: "Let's start something amazing",
@@ -196,14 +233,13 @@ export default function App() {
       education: {
         title: "Excellence in Education",
         school: "Eugenia School",
-        program: "Group Albert School • Bachelor AI Applied to Corporate Strategy"
+        program: "Group Albert School • Bachelor IA Applied to Corporate Strategy"
       }
     }
   };
 
   const content = t[lang];
 
-  // Projects data with localizable content
   const projects = [
     {
       id: 1,
@@ -211,6 +247,8 @@ export default function App() {
       tagline: { fr: "Workflows IA pour l'immobilier", en: "AI Workflows for Real Estate" },
       result: { fr: "-4h de travail/jour", en: "-4h work/day" },
       resultType: "time",
+      jobRole: "automation",
+      sector: { fr: "Immobilier", en: "Real Estate" },
       desc: { 
         fr: "Analyse immobilière automatisée de plusieurs heures à moins de 5 minutes.", 
         en: "Automated real estate analysis reduced from hours to under 5 minutes." 
@@ -243,16 +281,18 @@ export default function App() {
       tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
       result: { fr: "Finaliste 🏆", en: "Finalist 🏆" },
       resultType: "award",
+      jobRole: "pm",
+      sector: { fr: "Marketing Digital", en: "Digital Marketing" },
       desc: { 
         fr: "Création d'un système d'automatisation de leads pour Malt via Mistral AI.", 
         en: "Designed a lead automation system for Malt using Mistral AI." 
       },
       problem: { 
-        fr: "La qualification et l'engagement des leads sur la plateforme Malt prenaient trop de temps et manquaient de personnalisation à l'échelle.", 
+        fr: "La qualification et l’engagement des leads sur la plateforme Malt prenaient trop de temps et manquaient de personnalisation à l’échelle.", 
         en: "Qualifying and engaging leads on the Malt platform was time-consuming and lacked scaleable personalization." 
       },
       solution: { 
-        fr: "Développement d'un agent conversationnel et d'un pipeline d'automatisation via Make.com intégrant le LLM français Mistral AI pour répondre et qualifier automatiquement de nouveaux leads.", 
+        fr: "Développement d’un agent conversationnel et d’un pipeline d’automatisation via Make.com intégrant le LLM français Mistral AI pour répondre et qualifier automatiquement de nouveaux leads.", 
         en: "Developed a conversational agent and automation pipeline via Make.com integrating Mistral AI to automatically respond to and qualify new leads." 
       },
       impact: { 
@@ -273,6 +313,8 @@ export default function App() {
       tagline: { fr: "Optimisation de marges", en: "Margin Optimization" },
       result: { fr: "+12% Visibilité", en: "+12% Visibility" },
       resultType: "metric",
+      jobRole: "data",
+      sector: { fr: "Retail / Grande Distribution", en: "Retail" },
       desc: { 
         fr: "Dashboard Looker pour l'optimisation des marges fournisseurs.", 
         en: "Looker Dashboard for supplier margin optimization." 
@@ -282,7 +324,7 @@ export default function App() {
         en: "Lack of clear, real-time visibility into supplier performance and margins, complicating negotiations." 
       },
       solution: { 
-        fr: "Création d'un Dashboard Looker interactif consolidant les données complexes pour offrir une vue macro et micro de la rentabilité fournisseur.", 
+        fr: "Création d’un Dashboard Looker interactif consolidant les données complexes pour offrir une vue macro et micro de la rentabilité fournisseur.", 
         en: "Created an interactive Looker Dashboard consolidating complex data to provide macro and micro views of supplier profitability." 
       },
       impact: { 
@@ -304,8 +346,10 @@ export default function App() {
       tagline: { fr: "Intelligence client via IA", en: "AI Client Intelligence" },
       result: { fr: "Confidentiel 🔒", en: "Confidential 🔒" },
       resultType: "metric",
+      jobRole: "pm",
+      sector: { fr: "Luxe", en: "Luxury" },
       desc: { 
-        fr: "Système d'intelligence assisté par IA pour la structuration de données de vente.", 
+        fr: "Système d’intelligence assisté par IA pour la structuration de données de vente.", 
         en: "AI-assisted intelligence system for sales data structuring." 
       },
       problem: { 
@@ -313,7 +357,7 @@ export default function App() {
         en: "Need to transform informal client insights into actionable data for brand strategy." 
       },
       solution: { 
-        fr: "Pipeline d'IA propriétaire traitant les retours terrain pour extraire des tendances de consommation.", 
+        fr: "Pipeline d’IA propriétaire traitant les retours terrain pour extraire des tendances de consommation.", 
         en: "Proprietary AI pipeline processing field feedback to extract consumption trends." 
       },
       impact: { 
@@ -325,9 +369,15 @@ export default function App() {
         en: "Ensuring absolute confidentiality (Luxury) while extracting strategic weak signals for the brand." 
       },
       link: "https://github.com/antoineMllt1/lvmh-dashboard",
+      image: "/LVMH_1.png",
+      video: "/lvmh_demo.mp4",
       privacyNotice: { 
-        fr: "En raison des politiques de confidentialité et de protection des données (GDPR/Privacy), aucune donnée réelle ou interface spécifique ne peut être exposée publiquement pour ce projet.", 
-        en: "Due to privacy and data protection policies (GDPR/Privacy), no real data or specific interfaces can be publicly disclosed for this project." 
+        fr: "En raison des politiques de confidentialité et de protection des données (GDPR/Privacy), aucune donnée réelle ou interface spécifique contenant des informations sensibles ne peut être exposée publiquement pour ce projet.", 
+        en: "Due to privacy and data protection policies (GDPR/Privacy), no real data or specific interfaces containing sensitive information can be publicly disclosed for this project." 
+      },
+      noDataExplanation: {
+        fr: "Les captures d'écran ci-dessus utilisent des données de démonstration anonymisées pour illustrer les fonctionnalités sans compromettre les informations réelles de l'entreprise.",
+        en: "The screenshots above use anonymized demonstration data to illustrate features without compromising actual company information."
       },
       color: "bg-navy",
       logos: ["/logo/lvmh_logo.png"]
@@ -338,6 +388,8 @@ export default function App() {
       tagline: { fr: "Showcase Dataviz & Stratégie", en: "Dataviz & Strategy Showcase" },
       result: { fr: "Audit Complet", en: "Full Audit" },
       resultType: "metric",
+      jobRole: "data",
+      sector: { fr: "Aéronautique", en: "Aviation" },
       desc: { 
         fr: "Analyse approfondie de données aéronautiques pour optimiser les insights opérationnels.", 
         en: "In-depth analysis of aeronautical data to optimize operational insights." 
@@ -347,11 +399,11 @@ export default function App() {
         en: "Extracting meaningful trends from a massive volume of flight reports and unstructured passenger feedback." 
       },
       solution: { 
-        fr: "Modélisation de données complexe et création d'un dashboard interactif Looker Studio pour visualiser les KPIs critiques.", 
+        fr: "Modélisation de données complexe et création d’un dashboard interactif Looker Studio pour visualiser les KPIs critiques.", 
         en: "Complex data modeling and creation of an interactive Looker Studio dashboard to visualize critical KPIs." 
       },
       impact: { 
-        fr: "Démonstration d'une maîtrise complète de la chaîne de valeur de la donnée : de l'extraction à la visualisation stratégique.", 
+        fr: "Démonstration d’une maîtrise complète de la chaîne de valeur de la donnée : de l’extraction à la visualisation stratégique.", 
         en: "Demonstrated complete mastery of the data value chain: from extraction to strategic visualization." 
       },
       pitch: { 
@@ -369,6 +421,8 @@ export default function App() {
       tagline: { fr: "Plateforme Hedge Fund", en: "Hedge Fund Platform" },
       result: { fr: "Application Production", en: "Production App" },
       resultType: "metric",
+      jobRole: "pm",
+      sector: { fr: "Finance / Gestion d'actifs", en: "Finance" },
       desc: { 
         fr: "Application sécurisée full-stack pour analyser et gérer des portefeuilles de trading étudiants.", 
         en: "Secure full-stack application to analyze and manage student trading portfolios." 
@@ -378,11 +432,11 @@ export default function App() {
         en: "Tracking complex metrics and trading logs for multiple students required a centralized and highly secure tool." 
       },
       solution: { 
-        fr: "Conception complète d'un dashboard Next.js avec Supabase et Row Level Security (RLS) pour isoler strictement les portefeuilles des analystes.", 
+        fr: "Conception complète d’un dashboard Next.js avec Supabase et Row Level Security (RLS) pour isoler strictement les portefeuilles des analystes.", 
         en: "Complete design of a Next.js dashboard with Supabase and Row Level Security (RLS) to strictly isolate analyst portfolios." 
       },
       impact: { 
-        fr: "Lancement d'une plateforme robuste (production-grade) centralisant le suivi et offrant une UI d'analyse avec Recharts.", 
+        fr: "Lancement d’une plateforme robuste (production-grade) centralisant le suivi et offrant une UI d’analyse avec Recharts.", 
         en: "Launched a robust (production-grade) platform centralizing tracking and offering an analytics UI with Recharts." 
       },
       pitch: { 
@@ -399,12 +453,14 @@ export default function App() {
       tagline: { fr: "Planification financière IA", en: "AI Financial Planning" },
       result: { fr: "Précision 99%", en: "99% Accuracy" },
       resultType: "metric",
+      jobRole: "pm",
+      sector: { fr: "Assurances / Fintech", en: "Insurance / Fintech" },
       desc: { 
         fr: "Outil interactif de simulation de placements financiers avec projection de rendement.", 
         en: "Interactive tool for financial investment simulation with yield projections." 
       },
       problem: { 
-        fr: "La complexité des produits d'assurance vie rend la projection de gains future illisibles pour les clients non-experts.", 
+        fr: "La complexité des produits d’assurance vie rend la projection de gains future illisibles pour les clients non-experts.", 
         en: "The complexity of life insurance products makes future earnings projections unreadable for non-expert clients." 
       },
       solution: { 
@@ -429,6 +485,8 @@ export default function App() {
       tagline: { fr: "Automatisation commerciale", en: "Sales Automation" },
       result: { fr: "-95% délai devis", en: "-95% quote time" },
       resultType: "time",
+      jobRole: "automation",
+      sector: { fr: "Services / Gastronomie", en: "Services / Catering" },
       desc: { 
         fr: "Système de génération automatique de devis pour services de traiteur.", 
         en: "Automatic quote generation system for catering services." 
@@ -438,12 +496,16 @@ export default function App() {
         en: "Manual quote creation took several hours daily, delaying contract signatures." 
       },
       solution: { 
-        fr: "Interface intuitive de sélection d'options générant instantanément un PDF de devis précis basé sur la logique métier.", 
+        fr: "Interface intuitive de sélection d’options générant instantanément un PDF de devis précis basé sur la logique métier.", 
         en: "Intuitive option selection interface instantly generating accurate PDF quotes based on business logic." 
       },
       impact: { 
         fr: "Passage de 24h à 0s pour la réception d'un devis. Augmentation immédiate du taux de conversion.", 
         en: "Quote turnaround dropped from 24h to 0s. Immediate increase in conversion rates." 
+      },
+      pitch: { 
+        fr: "Automatiser la partie la plus chronophage du cycle de vente pour se concentrer sur la relation client.", 
+        en: "Automating the most time-consuming part of the sales cycle to focus on customer relationships." 
       },
       link: "#",
       video: "/simulateur_devis_traiteur.mp4",
@@ -461,9 +523,12 @@ export default function App() {
     }
   }, [selectedProject]);
 
+  const [selectedRole, setSelectedRole] = useState('');
   const projectsRef = React.useRef(null);
   const contactRef = React.useRef(null);
   const finalContactRef = React.useRef(null);
+  const recruiterRef = React.useRef(null);
+  const faqRef = React.useRef(null);
 
   const scrollToSection = (ref) => {
     ref.current?.scrollIntoView({ behavior: 'smooth' });
@@ -483,47 +548,57 @@ export default function App() {
           <div className="font-serif text-2xl font-bold tracking-tight text-navy">
             Antoine Millot<span className="text-terracotta">.</span>
           </div>
-          <nav className="hidden xl:flex items-center gap-5 text-[13px] font-medium">
-            <button onClick={() => scrollToSection(projectsRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.projects}</button>
-            <button onClick={() => scrollToSection(finalContactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.contact}</button>
-            <button onClick={() => scrollToSection(contactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.about}</button>
+          <div className="flex items-center gap-4">
+            {/* Mobile Recruiter Button */}
             <button 
-              onClick={() => scrollToSection(contactRef)} 
-              className="bg-terracotta text-white px-3 py-1.5 rounded-full font-medium hover:bg-navy transition-all scale-95 whitespace-nowrap"
+              onClick={() => scrollToSection(projectsRef)} 
+              className="xl:hidden flex items-center gap-1.5 text-terracotta font-bold text-xs bg-terracotta/5 px-3 py-1.5 rounded-full border border-terracotta/10"
             >
-              {content.audit.nav}
+              <Briefcase className="w-3.5 h-3.5" />
+              {lang === 'fr' ? 'Filtres' : 'Filters'}
             </button>
-            
-            {/* Language Switcher */}
-            {/* Premium Language Switcher Toggle */}
-            <div className="flex items-center gap-3 bg-navy/5 px-3 py-1.5 rounded-full border border-navy/10">
-              <span className="text-[10px] uppercase tracking-tighter text-navy/40 font-bold whitespace-nowrap hidden lg:block">
-                {lang === 'fr' ? "Bilingue" : "Bilingual"}
-              </span>
-              
+
+            {/* Language Switcher Moved Outside */}
+            <div className="flex items-center gap-3 bg-navy/5 px-2 py-1 rounded-full border border-navy/10 scale-90 sm:scale-100">
               <div 
-                className="relative flex items-center bg-white border border-navy/10 rounded-full p-1 cursor-pointer w-20 h-8 select-none"
+                className="relative flex items-center bg-white border border-navy/10 rounded-full p-1 cursor-pointer w-16 h-7 select-none"
                 onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}
               >
-                {/* Background labels */}
-                <div className="flex w-full justify-between px-2 z-0 font-bold text-[10px]">
+                <div className="flex w-full justify-between px-1.5 z-0 font-bold text-[8px]">
                   <span className={lang === 'fr' ? 'text-white' : 'text-navy/30'}>FR</span>
                   <span className={lang === 'en' ? 'text-white' : 'text-navy/30'}>EN</span>
                 </div>
-                
-                {/* Sliding handle */}
                 <motion.div 
-                  className="absolute bg-terracotta rounded-full h-6 w-9 z-10 flex items-center justify-center shadow-lg"
-                  animate={{ x: lang === 'en' ? 36 : 2 }}
+                  className="absolute bg-terracotta rounded-full h-5 w-7 z-10 flex items-center justify-center shadow-md"
+                  animate={{ x: lang === 'en' ? 28 : 2 }}
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 >
-                  <span className="text-white font-bold text-[10px]">
+                  <span className="text-white font-bold text-[8px]">
                     {lang === 'fr' ? 'FR' : 'EN'}
                   </span>
                 </motion.div>
               </div>
             </div>
-          </nav>
+
+            <nav className="hidden xl:flex items-center gap-5 text-[13px] font-medium">
+              <button onClick={() => scrollToSection(projectsRef)} className="font-bold text-terracotta hover:text-navy transition-colors whitespace-nowrap flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta"></span>
+                </span>
+                {lang === 'fr' ? 'Filtres Jobs' : 'Job Filters'}
+              </button>
+              <button onClick={() => scrollToSection(projectsRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.projects}</button>
+              <button onClick={() => scrollToSection(finalContactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.contact}</button>
+              <button onClick={() => scrollToSection(contactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.about}</button>
+              <button 
+                onClick={() => scrollToSection(contactRef)} 
+                className="bg-terracotta text-white px-3 py-1.5 rounded-full font-medium hover:bg-navy transition-all scale-95 whitespace-nowrap"
+              >
+                {content.audit.nav}
+              </button>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -637,37 +712,68 @@ export default function App() {
         </div>
       </section>
 
-      {/* Portfolio Impact-First */}
-      <section ref={projectsRef} className="py-32 px-6 max-w-6xl mx-auto">
-        <div className="mb-20">
-          <motion.span 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+      <section ref={projectsRef} className="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
+        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <motion.span 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-terracotta font-semibold tracking-wider uppercase text-sm mb-3 block"
+            >
+              {content.projects.tag}
+            </motion.span>
+            <motion.h2 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="font-serif text-4xl md:text-5xl font-bold"
+            >
+              {content.projects.sectionTitle}
+            </motion.h2>
+          </div>
+
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="text-terracotta font-semibold tracking-wider uppercase text-sm mb-3 block"
+            className="flex flex-wrap items-center gap-3 bg-navy/5 p-2 rounded-2xl border border-navy/10"
           >
-            {content.projects.tag}
-          </motion.span>
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="font-serif text-4xl md:text-5xl font-bold"
-          >
-            {content.projects.sectionTitle}
-          </motion.h2>
+            <span className="text-[10px] uppercase font-bold text-navy/40 px-3">{content.recruiter.filterLabel}</span>
+            <button 
+              onClick={() => setSelectedRole('')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${!selectedRole ? 'bg-navy text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
+            >
+              {content.recruiter.all}
+            </button>
+            {Object.entries(content.recruiter.roles).map(([key, value]) => (
+              <button 
+                key={key}
+                onClick={() => setSelectedRole(key)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedRole === key ? 'bg-terracotta text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
+              >
+                {value}
+              </button>
+            ))}
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
+          {[...projects].sort((a, b) => {
+            if (selectedRole) {
+              if (a.jobRole === selectedRole && b.jobRole !== selectedRole) return -1;
+              if (a.jobRole !== selectedRole && b.jobRole === selectedRole) return 1;
+            }
+            return 0;
+          }).map((project, index) => (
             <motion.div 
+              layout
               key={project.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-[2rem] p-2 hover:shadow-[0_20px_40px_-15px_rgba(26,34,56,0.1)] transition-all duration-300 group flex flex-col border border-navy/5"
+              className={`bg-white rounded-[2rem] p-2 transition-all duration-500 group flex flex-col border ${selectedRole && project.jobRole === selectedRole ? 'border-terracotta/30 shadow-[0_20px_40px_-15px_rgba(216,112,80,0.15)] ring-2 ring-terracotta/5' : 'border-navy/5'}`}
             >
               <div className={`h-48 rounded-[1.5rem] ${project.color} relative overflow-hidden flex flex-col justify-end p-6`}>
                 <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
@@ -702,6 +808,11 @@ export default function App() {
               </div>
               
               <div className="p-6 flex flex-col flex-grow">
+                <div className="flex gap-2 mb-4 flex-wrap">
+                  <span className="text-[10px] uppercase font-bold tracking-widest bg-navy/5 text-navy/60 px-2 py-1 rounded-md">
+                    {project.sector[lang]}
+                  </span>
+                </div>
                 <p className="text-navy/70 text-sm mb-6 flex-grow">{project.desc[lang]}</p>
                 <button 
                   onClick={() => setSelectedProject(project)}
@@ -877,7 +988,41 @@ export default function App() {
               )}
             </div>
           </div>
+        </div>
+      </section>
 
+      {/* Enterprise FAQ Section */}
+      <section ref={faqRef} className="py-24 px-6 max-w-6xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-navy mb-4">{content.faq.title}</h2>
+          <p className="text-navy/60 text-lg">{content.faq.sub}</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {[
+            { q: content.faq.q1, id: 1 },
+            { q: content.faq.q2, id: 2 },
+            { q: content.faq.q3, id: 3 },
+            { q: content.faq.q4, id: 5 }
+          ].map((item, i) => (
+            <motion.div
+              key={i}
+              whileHover={{ scale: 1.02 }}
+              onClick={() => setSelectedProject(projects.find(p => p.id === item.id))}
+              className="bg-cream p-8 rounded-[2rem] border border-navy/5 cursor-pointer hover:shadow-xl transition-all group flex items-start gap-6"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-navy text-white flex shrink-0 items-center justify-center shadow-lg group-hover:bg-terracotta transition-colors">
+                <ShieldQuestion className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-bold text-navy text-lg mb-2 group-hover:text-terracotta transition-colors">{item.q}</h3>
+                <p className="text-navy/50 text-sm flex items-center gap-2">
+                  {lang === 'fr' ? "Voir la solution apportée" : "See the implemented solution"}
+                  <ArrowRight className="w-4 h-4" />
+                </p>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </section>
 
@@ -1022,7 +1167,22 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Privacy Notice Fallback */}
+                {/* No Data Explanation (if media is present but anonymized) */}
+                {selectedProject.noDataExplanation && (selectedProject.video || selectedProject.image || selectedProject.looker) && (
+                  <div className="bg-navy/5 border border-navy/10 p-6 rounded-2xl flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-navy/10 flex shrink-0 items-center justify-center text-navy/40">
+                      <Bot className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-navy text-sm mb-0.5">{content.projects.modal.noData}</h4>
+                      <p className="text-navy/60 text-xs leading-relaxed italic">
+                        {selectedProject.noDataExplanation[lang]}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Privacy Notice Fallback (if no media at all) */}
                 {selectedProject.privacyNotice && !selectedProject.looker && !selectedProject.video && !selectedProject.image && (
                   <div className="bg-navy/5 border border-navy/10 p-8 rounded-2xl flex flex-col items-center text-center space-y-4">
                     <div className="w-16 h-16 rounded-full bg-navy/10 flex items-center justify-center text-navy/40">
@@ -1036,6 +1196,13 @@ export default function App() {
                     </div>
                   </div>
                 )}
+
+                <div className="flex flex-wrap gap-4 mb-8">
+                  <div className="bg-navy/5 px-4 py-2 rounded-xl border border-navy/10">
+                    <p className="text-[10px] uppercase font-bold text-navy/40 tracking-widest mb-1">{content.projects.modal.sectorLabel}</p>
+                    <p className="font-bold text-navy">{selectedProject.sector[lang]}</p>
+                  </div>
+                </div>
 
                 <div className="bg-terracotta/5 border border-terracotta/10 p-6 rounded-2xl">
                   <h4 className="flex items-center gap-2 font-bold text-terracotta mb-3">
@@ -1075,9 +1242,19 @@ export default function App() {
                 >
                   {content.projects.modal.close}
                 </button>
-                <a href={selectedProject.link} className="flex items-center gap-2 px-6 py-2.5 bg-terracotta text-white font-medium rounded-full hover:bg-[#C25A3D] transition-colors shadow-md shadow-terracotta/20">
-                  <ExternalLink className="w-4 h-4" /> {content.nav.projects}
-                </a>
+                {selectedProject.link && selectedProject.link !== "#" && (
+                  <a 
+                    href={selectedProject.link} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-6 py-2.5 bg-terracotta text-white font-medium rounded-full hover:bg-[#C25A3D] transition-colors shadow-md shadow-terracotta/20"
+                  >
+                    <ExternalLink className="w-4 h-4" /> 
+                    {selectedProject.link.includes('github.com') 
+                      ? content.projects.modal.githubLink 
+                      : content.projects.modal.externalLink}
+                  </a>
+                )}
               </div>
             </motion.div>
           </div>
