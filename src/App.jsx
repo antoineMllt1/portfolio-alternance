@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { 
   ArrowRight, 
   Globe2, 
@@ -49,17 +50,116 @@ export default function App() {
 
   const [selectedProject, setSelectedProject] = useState(null);
   const [lang, setLang] = useState('fr');
-  const [showAudit, setShowAudit] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('chat'); // 'chat' or 'audit'
   const [auditForm, setAuditForm] = useState({ task: '', time: '', email: '' });
   const [auditSubmitted, setAuditSubmitted] = useState(false);
+
+  // Chat AI State
+  const [chatMessages, setChatMessages] = useState([]);
+  const [userInput, setUserInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const chatContainerRef = useRef(null);
+
+  const GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+  const genAI = new GoogleGenerativeAI(GEMINI_KEY || "");
+  
+  const systemPrompt = `Tu es l'assistant IA de Antoine Millot. Réponds de manière concise, professionnelle et légèrement enthousiaste.
+  
+  CONTEXTE ANTOINE :
+  - Profil : Étudiant à Eugenia School (promo 2026), spécialisé en IA appliquée au Business.
+  - Recherche : Alternance en IA / Automation / Data pour Septembre 2026.
+  - Projets clés : 
+    * IKORY : Automatisation de la prospection immobilière (n8n, Scraping, LLM). gain de temps de 4h/jour.
+    * CARREFOUR : Dashboard Looker Studio pour l'optimisation des marges fournisseurs.
+    * LVMH : Client intelligence via pipeline IA propriétaire pour structurer des retours terrain.
+    * HACKATHON 3M (Malt/Mistral) : Finaliste. Automatisation de qualification de leads.
+    * THREE PILLARS : Plateforme Hedge Fund (Next.js/Supabase) pour le suivi de portefeuilles.
+  
+  CONTEXTE EUGENIA SCHOOL (Groupe Albert School) :
+  - École d'excellence alliant Business et IA. Les étudiants sont des "Builders" capables de coder et de comprendre les enjeux stratégiques.
+  - Parcours : 2 ans d'apprentissage intensif (Python, Data, LLMs, Business strategy).
+  - Brochure disponible pour les recruteurs sur le site.
+  
+  RÈGLES DE RÉPONSE :
+  - Langue : ${lang === 'fr' ? 'Français' : 'English'}.
+  - Ne parle PAS de choses hors de son parcours. Si on te pose une question perso ou hors sujet, redirige poliment vers ses projets.
+  - Sois concret sur les gains (temps, argent, efficacité) apportés par ses projets.`;
+
+  // Use v1beta for systemInstruction support, fallback to gemini-pro if needed
+  const modelOptions = { apiVersion: "v1beta" };
+  const primaryModelName = "gemini-flash-latest";
+  const fallbackModelName = "gemini-pro";
+
+  const getModel = (name) => {
+    if (!GEMINI_KEY) return null;
+    return genAI.getGenerativeModel({ 
+      model: name,
+      systemInstruction: systemPrompt
+    }, modelOptions);
+  };
+
+  // Keep track of the working model
+  const [activeModelName, setActiveModelName] = useState(primaryModelName);
+  const model = getModel(activeModelName);
+
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [chatMessages, isTyping]);
+
+  const handleSendMessage = async (text = userInput) => {
+    if (!text.trim()) return;
+    
+    const userMsg = { role: "user", text };
+    setChatMessages(prev => [...prev, userMsg]);
+    setUserInput("");
+    setIsTyping(true);
+
+    try {
+      if (!model) {
+        throw new Error(lang === 'fr' ? "Clé API manquante dans .env" : "API key missing in .env");
+      }
+      
+      const chat = model.startChat({
+        history: chatMessages.map(m => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }],
+        })),
+      });
+
+      const result = await chat.sendMessage(text);
+      const aiText = result.response.text();
+      setChatMessages(prev => [...prev, { role: "ai", text: aiText }]);
+    } catch (error) {
+      console.error("Gemini Error:", error);
+      
+      // Automatic fallback if 404 occurs with secondary model
+      if (error.message.includes('404') && activeModelName === primaryModelName) {
+        console.log("Switching to fallback model...");
+        setActiveModelName(fallbackModelName);
+        // Retry message once with fallback
+        setTimeout(() => handleSendMessage(text), 500);
+        return;
+      }
+
+      const errorMsg = lang === 'fr' 
+        ? `Erreur technique : ${error.message}` 
+        : `Technical error: ${error.message}`;
+      setChatMessages(prev => [...prev, { role: "ai", text: errorMsg }]);
+    } finally {
+      setIsTyping(false);
+    }
+  };
 
   const t = {
     fr: {
       nav: { projects: "Projets", about: "À propos", contact: "Contact", fit: "Je fit quel job ?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Maîtriser vos données pour libérer <span className="italic text-terracotta font-medium">la puissance de l'IA.</span></>,
-        desc: <>L'IA est un compagnon, la donnée est l'actif. <strong className="font-semibold text-navy">Je structure vos flux</strong> pour transformer l’automatisation en levier de croissance opérationnelle.</>,
+        title: <>Simplifier votre gestion pour libérer <span className="italic text-terracotta font-medium">votre temps.</span></>,
+        desc: <>Expert en automatisation et optimisation. <strong className="font-semibold text-navy">Je structure votre quotidien</strong> pour éliminer les tâches répétitives et booster votre efficacité.</>,
         cta1: "Voir mes solutions",
         cta2: "Discuter d'un projet"
       },
@@ -67,14 +167,14 @@ export default function App() {
         title: "Quick Scan",
         timeTile: { label: "Rythme Alternance", value: "Sept 2026", sub: "1 sem. école / 3 sem. entreprise" },
         bizTile: { 
-          label: "Gouvernance & Données", 
-          sub: "Mastery of Data • ERP • CRM • Office 365", 
-          desc: "L'IA est un compagnon de travail, mais la donnée est le véritable actif de l'entreprise. Je structure votre patrimoine numérique pour le rendre exploitable et stratégique." 
+          label: "Expérience Pro", 
+          sub: "Ce que j'apporte en entreprise", 
+          desc: "Simplifier vos processus métiers. Je structure vos outils pour éliminer les tâches répétitives et gagner en efficacité opérationnelle." 
         },
         builderTile: { 
-          label: "Architecture & Automation", 
-          sub: "n8n • Make • Python • SQL • SQL Alchemy", 
-          desc: "Concepteur de ponts. Je bâtis les pipelines qui connectent vos actifs de données à l'intelligence artificielle pour automatiser vos processus métier sans perte de contrôle." 
+          label: "Projets Perso", 
+          sub: "Ce que je crée par passion", 
+          desc: "Créer des outils intelligents. En dehors de l'entreprise, je développe des solutions sur-mesure pour explorer tout le potentiel du code." 
         }
       },
       audit: {
@@ -141,16 +241,17 @@ export default function App() {
       },
       education: {
         title: "Formation d'Excellence",
-        school: "Eugenia School",
-        program: "Group Albert School • Bachelor IA Appliquée à la Gestion d'Entreprise"
+        school: "Eugenia School (Groupe Albert School)",
+        program: "Bachelor IA Appliquée à la Gestion d'Entreprise",
+        learnMore: "Découvrir le programme"
       }
     },
     en: {
       nav: { projects: "Projects", about: "About", contact: "Contact", fit: "Which job do I fit?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Master Your Data to Unlock <span className="italic text-terracotta font-medium">AI's Potential.</span></>,
-        desc: <>AI is a companion, data is the asset. <strong className="font-semibold text-navy">I structure your workflows</strong> to turn automation into a real operational growth engine.</>,
+        title: <>Simplifying your management to free up <span className="italic text-terracotta font-medium">your time.</span></>,
+        desc: <>Expert in automation and optimization. <strong className="font-semibold text-navy">I structure your daily tasks</strong> to eliminate repetitive work and boost your efficiency.</>,
         cta1: "Explore solutions",
         cta2: "Discuss a project"
       },
@@ -158,14 +259,14 @@ export default function App() {
         title: "Quick Scan",
         timeTile: { label: "Apprenticeship Rhythm", value: "Sept 2026", sub: "1 week school / 3 weeks company" },
         bizTile: { 
-          label: "Data Governance & Strategy", 
-          sub: "Mastery of Data • ERP • CRM • Office 365", 
-          desc: "AI is a companion, but data is your company's true asset. I structure your digital heritage to make it actionable and strategic for the long term." 
+          label: "Pro Experience", 
+          sub: "What I bring to your company", 
+          desc: "Simplifying business processes. I structure your tools to eliminate repetitive tasks and increase operational efficiency." 
         },
         builderTile: { 
-          label: "Flow Architecture & AI", 
-          sub: "n8n • Python • SQL • AI as Companion", 
-          desc: "Bridge Builder. I design the pipelines that connect your data assets to AI, automating your business processes while maintaining total data control." 
+          label: "Personal Projects", 
+          sub: "What I create out of passion", 
+          desc: "Building intelligent tools. Outside of the office, I develop custom solutions to explore the full potential of code." 
         }
       },
       audit: {
@@ -232,8 +333,9 @@ export default function App() {
       },
       education: {
         title: "Excellence in Education",
-        school: "Eugenia School",
-        program: "Group Albert School • Bachelor IA Applied to Corporate Strategy"
+        school: "Eugenia School (Albert School Group)",
+        program: "Bachelor AI Applied to Corporate Strategy",
+        learnMore: "Discover the program"
       }
     }
   };
@@ -544,7 +646,7 @@ export default function App() {
 
       {/* Header */}
       <header className="fixed top-0 w-full glass-panel z-40 transition-all duration-300">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="font-serif text-2xl font-bold tracking-tight text-navy">
             Antoine Millot<span className="text-terracotta">.</span>
           </div>
@@ -603,40 +705,59 @@ export default function App() {
       </header>
 
       {/* Hero Section */}
-      <section className="pt-40 lg:pt-48 pb-20 px-6 max-w-7xl mx-auto min-h-[90vh] flex flex-col justify-center relative overflow-hidden">
+      <section className="pt-20 pb-10 px-6 max-w-7xl mx-auto min-h-[70vh] flex flex-col justify-center relative overflow-hidden">
         <div className="absolute top-1/4 right-10 w-96 h-96 bg-terracotta/10 rounded-full blur-[100px] -z-10 opacity-50"></div>
         <div className="absolute bottom-1/4 left-10 w-72 h-72 bg-navy/10 rounded-full blur-[100px] -z-10 opacity-50"></div>
         
-        <motion.div 
-          initial="hidden" 
-          animate="visible" 
-          variants={staggerContainer}
-          className="max-w-5xl mx-auto text-center"
-        >
-          <motion.h1 variants={fadeInUp} className="font-serif text-6xl md:text-8xl lg:text-[7.5rem] font-bold leading-[1.02] tracking-tight mb-10">
-            {content.hero.title}
-          </motion.h1>
-          
-          <motion.p variants={fadeInUp} className="text-xl md:text-2xl text-navy/70 leading-relaxed mb-14 max-w-3xl mx-auto font-light">
-            {content.hero.desc}
-          </motion.p>
-          
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-6 justify-center">
-            <button 
-              onClick={() => scrollToSection(projectsRef)}
-              className="group flex items-center justify-center gap-2 bg-terracotta text-white px-10 py-5 rounded-full font-medium text-lg hover:bg-[#C25A3D] transition-all hover:shadow-[0_15px_30px_rgba(216,112,80,0.3)] hover:-translate-y-1"
-            >
-              {content.hero.cta1}
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button 
-              onClick={() => scrollToSection(contactRef)}
-              className="flex items-center justify-center gap-2 bg-white text-navy border border-navy/20 px-10 py-5 rounded-full font-medium text-lg hover:border-navy/50 transition-all hover:shadow-lg hover:-translate-y-1"
-            >
-              {content.hero.cta2}
-            </button>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <motion.div 
+            initial="hidden" 
+            animate="visible" 
+            variants={staggerContainer}
+            className="text-left"
+          >
+            <motion.h1 variants={fadeInUp} className="font-serif text-4xl md:text-6xl lg:text-[4.5rem] font-bold leading-[1.1] tracking-tight mb-6">
+              {content.hero.title}
+            </motion.h1>
+            
+            <motion.p variants={fadeInUp} className="text-lg md:text-xl text-navy/70 leading-relaxed mb-8 max-w-xl font-light">
+              {content.hero.desc}
+            </motion.p>
+            
+            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4">
+              <button 
+                onClick={() => scrollToSection(projectsRef)}
+                className="group flex items-center justify-center gap-2 bg-terracotta text-white px-7 py-3.5 rounded-full font-medium text-base hover:bg-[#C25A3D] transition-all hover:shadow-[0_15px_30px_rgba(216,112,80,0.3)] hover:-translate-y-1"
+              >
+                {content.hero.cta1}
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+              <button 
+                onClick={() => scrollToSection(contactRef)}
+                className="flex items-center justify-center gap-2 bg-white text-navy border border-navy/20 px-7 py-3.5 rounded-full font-medium text-base hover:border-navy/50 transition-all hover:shadow-lg hover:-translate-y-1"
+              >
+                {content.hero.cta2}
+              </button>
+            </motion.div>
           </motion.div>
-        </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="relative hidden lg:block"
+          >
+            <div className="relative z-10 rounded-[2.5rem] overflow-hidden border-4 border-white shadow-2xl aspect-square max-w-[280px] mx-auto rotate-1 hover:rotate-0 transition-all duration-500">
+              <img 
+                src="/photo_antoine.jpeg" 
+                alt="Antoine Millot" 
+                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
+              />
+            </div>
+            {/* Decoration */}
+            <div className="absolute -bottom-3 -left-3 w-16 h-16 bg-terracotta rounded-3xl -z-10 rotate-12 opacity-40"></div>
+          </motion.div>
+        </div>
       </section>
 
 
@@ -663,7 +784,7 @@ export default function App() {
       </motion.div>
 
       {/* Quick Scan / Bento Grid */}
-      <section className="py-20 bg-white/50 border-y border-navy/5">
+      <section className="py-12 bg-white/50 border-y border-navy/5">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div 
             initial="hidden"
@@ -846,150 +967,22 @@ export default function App() {
             </div>
             <div className="text-left">
               <h4 className="font-bold text-lg">{content.education.school}</h4>
-              <p className="text-white/70 text-sm">{content.education.program}</p>
+              <p className="text-white/70 text-sm mb-3">{content.education.program}</p>
+              <a 
+                href="/Brochure Eugenia School - 2025.pdf" 
+                target="_blank" 
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-terracotta hover:text-white transition-colors"
+              >
+                {content.education.learnMore}
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Dual Interface: AI Assistant & Audit Form */}
-      <section ref={contactRef} className="py-32 px-6 max-w-6xl mx-auto" id="audit">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full min-h-[650px]">
-          
-          {/* Column 1: AI Assistant */}
-          <div className="bg-white rounded-[2rem] shadow-xl border border-navy/10 overflow-hidden flex flex-col h-full">
-            <div className="bg-navy p-6 flex items-center justify-between text-white shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center border border-white/30 backdrop-blur-md">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg">{content.contact.chat.title}</h3>
-                  <p className="text-white/70 text-sm flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                    {content.contact.chat.status}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <a href="mailto:contact@antoinemillot.com" className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors">
-                  <Mail className="w-5 h-5"/>
-                </a>
-                <a href="https://linkedin.com/in/antoine-millot" target="_blank" rel="noreferrer" className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors">
-                  <Linkedin className="w-5 h-5"/>
-                </a>
-              </div>
-            </div>
-
-            <div className="flex-1 bg-cream/50 p-6 overflow-y-auto flex flex-col gap-6">
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-full bg-navy text-white flex shrink-0 items-center justify-center shadow-md">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-navy/5 max-w-[85%]">
-                  <div className="text-navy text-sm md:text-base leading-relaxed">
-                    {content.contact.chat.welcome}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-3 items-end w-full">
-                {content.contact.chat.suggestions.map((msg, i) => (
-                  <button key={i} className="bg-terracotta text-white px-5 py-2.5 rounded-2xl rounded-tr-none shadow-sm hover:bg-[#C25A3D] transition-colors text-sm font-medium w-fit">
-                    {msg}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 bg-white border-t border-navy/10 shrink-0">
-              <div className="flex items-center gap-2 bg-navy/5 rounded-full p-2 pr-4 border border-navy/10 focus-within:border-terracotta/50 focus-within:bg-white transition-all">
-                <input 
-                  type="text" 
-                  placeholder={content.contact.placeholder}
-                  className="bg-transparent flex-1 px-4 py-2 outline-none text-navy placeholder:text-navy/40"
-                />
-                <button className="bg-navy text-white p-2.5 rounded-full hover:bg-terracotta transition-colors">
-                  <Send className="w-4 h-4 ml-0.5" />
-                </button>
-              </div>
-              <div className="mt-2 text-center">
-                <span className="text-[10px] uppercase font-bold text-navy/30 tracking-widest">{content.contact.send}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Column 2: Audit Express Form */}
-          <div className="bg-navy text-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col h-full border border-white/5 relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-terracotta/10 rounded-full blur-3xl -z-0"></div>
-            
-            <div className="p-8 border-b border-white/10 relative z-10 shrink-0">
-              <h3 className="font-serif text-2xl font-bold mb-2 flex items-center gap-3">
-                <Wrench className="w-6 h-6 text-terracotta" />
-                {content.audit.title}
-              </h3>
-              <p className="text-white/60 text-sm leading-relaxed">{content.audit.sub}</p>
-            </div>
-
-            <div className="flex-1 p-8 overflow-y-auto relative z-10">
-              {auditSubmitted ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12 flex flex-col items-center justify-center h-full"
-                >
-                  <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6">
-                    <span className="text-4xl">🚀</span>
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4">{content.audit.success}</h3>
-                </motion.div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTask}</label>
-                    <textarea 
-                      value={auditForm.task}
-                      onChange={(e) => setAuditForm({...auditForm, task: e.target.value})}
-                      placeholder={content.audit.fieldTaskPlaceholder}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors min-h-[150px] outline-none text-sm"
-                    />
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTime}</label>
-                      <input 
-                        type="number"
-                        value={auditForm.time}
-                        onChange={(e) => setAuditForm({...auditForm, time: e.target.value})}
-                        placeholder="Ex: 5"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors outline-none text-sm"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldEmail}</label>
-                      <input 
-                        type="email"
-                        value={auditForm.email}
-                        onChange={(e) => setAuditForm({...auditForm, email: e.target.value})}
-                        placeholder="pro@entreprise.com"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors outline-none text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <button 
-                    onClick={() => setAuditSubmitted(true)}
-                    className="w-full bg-terracotta text-white py-5 rounded-2xl font-bold text-lg hover:bg-[#C25A3D] transition-all shadow-xl hover:-translate-y-1 mt-4"
-                  >
-                    {content.audit.cta}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Floating Assistant Bubble handles the audit and chat */}
 
       {/* Enterprise FAQ Section */}
       <section ref={faqRef} className="py-24 px-6 max-w-6xl mx-auto">
@@ -1073,6 +1066,171 @@ export default function App() {
       <footer className="bg-cream py-8 border-t border-navy/10 text-center text-navy/60 text-sm">
         <p>© {new Date().getFullYear()} Antoine Millot • IA & Automation</p>
       </footer>
+
+      {/* Floating Assistant Bubble */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4 pointer-events-none">
+        <AnimatePresence>
+          {isAssistantOpen && (
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20, transformOrigin: 'bottom right' }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="bg-white rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] w-[90vw] max-w-[420px] overflow-hidden border border-navy/5 flex flex-col pointer-events-auto"
+            >
+              {/* Header Tabs */}
+              <div className="bg-navy p-4 flex gap-2 shrink-0">
+                <button 
+                  onClick={() => setActiveTab('chat')}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'chat' ? 'bg-white text-navy shadow-lg' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                >
+                  <Bot className="w-4 h-4" /> AI Assistant
+                </button>
+                <button 
+                  onClick={() => setActiveTab('audit')}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${activeTab === 'audit' ? 'bg-white text-navy shadow-lg' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                >
+                  <Wrench className="w-4 h-4" /> Audit Express
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="h-[450px] overflow-hidden flex flex-col bg-cream/30 border-t border-navy/10">
+                {activeTab === 'chat' ? (
+                  <>
+                    <div ref={chatContainerRef} className="flex-1 p-5 overflow-y-auto flex flex-col gap-4">
+                      <div className="flex gap-3">
+                        <div className="w-8 h-8 rounded-full bg-navy text-white flex shrink-0 items-center justify-center shadow-md">
+                          <Bot className="w-4 h-4" />
+                        </div>
+                        <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-navy/5 max-w-[85%] text-sm leading-relaxed text-navy">
+                          {content.contact.chat.welcome}
+                        </div>
+                      </div>
+
+                      {chatMessages.map((msg, i) => (
+                        <div key={i} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                          <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center shadow-md ${msg.role === 'user' ? 'bg-terracotta text-white' : 'bg-navy text-white'}`}>
+                            {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                          </div>
+                          <div className={`p-3 rounded-2xl shadow-sm border border-navy/5 max-w-[85%] ${msg.role === 'user' ? 'bg-terracotta text-white rounded-tr-none' : 'bg-white text-navy rounded-tl-none'}`}>
+                            <div className="text-sm leading-relaxed">
+                              {msg.text}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                      {isTyping && (
+                        <div className="flex gap-3">
+                          <div className="w-8 h-8 rounded-full bg-navy text-white flex shrink-0 items-center justify-center shadow-md">
+                            <Bot className="w-4 h-4" />
+                          </div>
+                          <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-navy/5">
+                            <div className="flex gap-1 items-center h-4 text-navy">
+                              <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 1 }} className="w-1.5 h-1.5 bg-navy rounded-full"></motion.span>
+                              <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} className="w-1.5 h-1.5 bg-navy rounded-full"></motion.span>
+                              <motion.span animate={{ scale: [1, 1.5, 1] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} className="w-1.5 h-1.5 bg-navy rounded-full"></motion.span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4 bg-white border-t border-navy/10 shrink-0">
+                      <form 
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleSendMessage();
+                        }}
+                        className="flex items-center gap-2 bg-navy/5 rounded-full p-1.5 pr-3 border border-navy/10 focus-within:border-terracotta/50 focus-within:bg-white transition-all shadow-inner"
+                      >
+                        <input 
+                          type="text" 
+                          value={userInput}
+                          onChange={(e) => setUserInput(e.target.value)}
+                          placeholder={content.contact.placeholder}
+                          className="bg-transparent flex-1 px-3 py-1.5 outline-none text-navy placeholder:text-navy/40 text-xs"
+                          disabled={isTyping}
+                        />
+                        <button 
+                          type="submit"
+                          disabled={isTyping || !userInput.trim()}
+                          className="bg-navy text-white p-2 rounded-full hover:bg-terracotta transition-colors disabled:opacity-50"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                        </button>
+                      </form>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-6 overflow-y-auto flex flex-col h-full bg-navy text-white relative">
+                    {auditSubmitted ? (
+                      <div className="flex flex-col items-center justify-center h-full text-center">
+                        <span className="text-4xl mb-4 animate-bounce">🚀</span>
+                        <h3 className="text-lg font-bold mb-2">{content.audit.success}</h3>
+                        <button onClick={() => setAuditSubmitted(false)} className="text-[10px] text-white/40 underline mt-4 hover:text-white">Envoyer une autre demande</button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="space-y-1.5">
+                          <label className="text-[9px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTask}</label>
+                          <textarea 
+                            value={auditForm.task}
+                            onChange={(e) => setAuditForm({...auditForm, task: e.target.value})}
+                            placeholder={content.audit.fieldTaskPlaceholder}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-terracotta transition-colors min-h-[120px] outline-none text-xs placeholder:text-white/20"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <label className="text-[9px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTime}</label>
+                            <input 
+                              type="number"
+                              value={auditForm.time}
+                              onChange={(e) => setAuditForm({...auditForm, time: e.target.value})}
+                              placeholder="ex: 5"
+                              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-terracotta transition-colors outline-none text-xs placeholder:text-white/20"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-[9px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldEmail}</label>
+                            <input 
+                              type="email"
+                              value={auditForm.email}
+                              onChange={(e) => setAuditForm({...auditForm, email: e.target.value})}
+                              placeholder="Email"
+                              className="w-full bg-white/5 border border-white/10 rounded-xl p-3 focus:border-terracotta transition-colors outline-none text-xs placeholder:text-white/20"
+                            />
+                          </div>
+                        </div>
+                        <button 
+                          onClick={() => setAuditSubmitted(true)}
+                          className="w-full bg-terracotta text-white py-3.5 rounded-xl font-bold text-sm hover:bg-[#C25A3D] transition-all shadow-lg active:scale-95"
+                        >
+                          {content.audit.cta}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.button 
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => setIsAssistantOpen(!isAssistantOpen)}
+          className={`w-16 h-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 pointer-events-auto ${isAssistantOpen ? 'bg-white text-navy border border-navy/10' : 'bg-navy text-white hover:bg-navy/90'}`}
+        >
+          {isAssistantOpen ? <X className="w-8 h-8" /> : (
+            <div className="relative">
+              <Bot className="w-8 h-8" />
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-terracotta rounded-full border-2 border-navy"></span>
+            </div>
+          )}
+        </motion.button>
+      </div>
 
       {/* Project Modal */}
       <AnimatePresence>
