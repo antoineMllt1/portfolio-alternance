@@ -3,12 +3,53 @@
 @tailwind utilities;
 
 @layer utilities {
-  .glass-panel {
-    @apply bg-white/60 backdrop-blur-md border border-white/40 shadow-[0_8px_32px_0_rgba(26,34,56,0.05)];
+  .glass-dark {
+    background-color: rgba(17, 24, 39, 0.85);
+    @apply backdrop-blur-md border border-white/5;
+    box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3);
   }
-  
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-navy to-navy/70;
+
+  .redacted {
+    @apply relative inline-block;
+  }
+
+  .redacted-bar {
+    @apply bg-white/80 inline-block px-2 py-0.5 text-transparent select-none cursor-pointer
+           transition-all duration-500 hover:bg-transparent hover:text-gray-300;
+  }
+
+  .redacted-bar.revealed {
+    @apply bg-transparent;
+    color: #D4A843;
+  }
+
+  .stamp-classified {
+    @apply absolute font-mono font-black text-6xl -rotate-12 px-6 py-2
+           pointer-events-none select-none uppercase tracking-widest;
+    color: rgba(220, 38, 38, 0.3);
+    border: 4px solid rgba(220, 38, 38, 0.3);
+  }
+
+  .stamp-declassified {
+    @apply font-mono font-black text-xs px-3 py-1 -rotate-12 uppercase tracking-widest;
+    color: #22C55E;
+    border: 2px solid #22C55E;
+  }
+
+  .scanline {
+    @apply pointer-events-none fixed inset-0 z-[100];
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.01) 2px,
+      rgba(255, 255, 255, 0.01) 4px
+    );
+  }
+
+  .noise {
+    @apply pointer-events-none fixed inset-0 z-[99] opacity-[0.015];
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
   /* Game Styles */
@@ -66,19 +107,68 @@ html {
   scroll-behavior: smooth;
 }
 
+body {
+  background-color: #0a0e17;
+  color: #E5E7EB;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FDFBF7; 
+  background: #0a0e17;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1A2238; 
-  border-radius: 4px;
+  background: #D4A843;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D87050; 
+  background: #F3E4BF;
+}
+
+/* Typewriter cursor */
+.typewriter-cursor::after {
+  content: '|';
+  animation: blink 1s step-end infinite;
+  color: #D4A843;
+  font-weight: bold;
+}
+
+/* Case file paper texture */
+.paper-texture {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Glow effects */
+.glow-gold {
+  box-shadow: 0 0 15px rgba(212, 168, 67, 0.2), 0 0 30px rgba(212, 168, 67, 0.1);
+}
+
+.glow-red {
+  box-shadow: 0 0 15px rgba(220, 38, 38, 0.2);
+}
+
+.glow-green {
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+}
+
+/* String connection lines for case board */
+.case-connector {
+  position: relative;
+}
+.case-connector::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -1rem;
+  width: calc(100% + 2rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.2), transparent);
+  pointer-events: none;
 }
 
 /* Game Additions */

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:bruno-simon.com)",
+      "WebFetch(domain:dev.to)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.rleonardi.com)",
+      "WebFetch(domain:www.creativebloq.com)",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
