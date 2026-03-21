@@ -1,1263 +1,144 @@
-import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowRight, 
-  Globe2, 
-  Trophy, 
-  Code2, 
-  Calendar, 
-  ExternalLink,
-  ChevronRight,
-  Send,
-  X,
-  Bot,
-  User,
-  MapPin,
-  Mail,
-  Linkedin,
-  MessageSquare,
-  Briefcase,
-  Wrench,
-  LineChart,
-  ChevronDown,
-  ShieldQuestion
-} from 'lucide-react';
+import React, { useState, useRef, useCallback } from 'react';
+import { AnimatePresence } from 'framer-motion';
 
-// Animation variants
-const fadeInUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-};
+import { projects } from './data/projects';
+import { translations } from './data/translations';
+import useGameState from './hooks/useGameState';
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2
-    }
-  }
-};
+import IntroSequence from './components/IntroSequence';
+import DossierHeader from './components/DossierHeader';
+import HeroClassified from './components/HeroClassified';
+import CaseBoard from './components/CaseBoard';
+import CaseModal from './components/CaseModal';
+import ProfileDossier from './components/ProfileDossier';
+import ContactTerminal from './components/ContactTerminal';
+import IntelProgress from './components/IntelProgress';
+import AchievementToast from './components/AchievementToast';
 
 export default function App() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
-
-  const [selectedProject, setSelectedProject] = useState(null);
   const [lang, setLang] = useState('fr');
-  const [showAudit, setShowAudit] = useState(false);
-  const [auditForm, setAuditForm] = useState({ task: '', time: '', email: '' });
-  const [auditSubmitted, setAuditSubmitted] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [selectedProject, setSelectedProject] = useState(null);
 
-  const t = {
-    fr: {
-      nav: { projects: "Projets", about: "À propos", contact: "Contact", fit: "Je fit quel job ?" },
-      hero: {
-        tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Maîtriser vos données pour libérer <span className="italic text-terracotta font-medium">la puissance de l'IA.</span></>,
-        desc: <>L'IA est un compagnon, la donnée est l'actif. <strong className="font-semibold text-navy">Je structure vos flux</strong> pour transformer l’automatisation en levier de croissance opérationnelle.</>,
-        cta1: "Voir mes solutions",
-        cta2: "Discuter d'un projet"
-      },
-      bento: {
-        title: "Quick Scan",
-        timeTile: { label: "Rythme Alternance", value: "Sept 2026", sub: "1 sem. école / 3 sem. entreprise" },
-        bizTile: { 
-          label: "Gouvernance & Données", 
-          sub: "Mastery of Data • ERP • CRM • Office 365", 
-          desc: "L'IA est un compagnon de travail, mais la donnée est le véritable actif de l'entreprise. Je structure votre patrimoine numérique pour le rendre exploitable et stratégique." 
-        },
-        builderTile: { 
-          label: "Architecture & Automation", 
-          sub: "n8n • Make • Python • SQL • SQL Alchemy", 
-          desc: "Concepteur de ponts. Je bâtis les pipelines qui connectent vos actifs de données à l'intelligence artificielle pour automatiser vos processus métier sans perte de contrôle." 
-        }
-      },
-      audit: {
-        nav: "Audit Express ⚡",
-        title: "Audit d'Automatisation",
-        sub: "Décrivez une tâche chronophage, je vous envoie une proposition de solution.",
-        fieldTask: "Quelle tâche souhaitez-vous automatiser ?",
-        fieldTaskPlaceholder: "Ex: Qualification de leads, relance de prospects, saisie de factures, résumé de réunions, tri d'emails...",
-        fieldTime: "Temps passé / semaine (heures)",
-        fieldEmail: "Votre email professionnel",
-        cta: "Recevoir mon audit gratuit",
-        success: "C'est envoyé ! Je reviens vers vous avec une analyse de faisabilité."
-      },
-      projects: {
-        tag: "Cas d'usage",
-        sectionTitle: <>Portfolio <span className="italic text-navy/70">Impact-First</span>.</>,
-        sectionSub: "Sélection de solutions concrètes déployées pour des entreprises et des hackathons.",
-        seeMore: "Voir les détails",
-        modal: {
-          pitch: "Enjeu en Entreprise",
-          problem: "Le Problème",
-          solution: "La Solution",
-          impact: "L'Impact",
-          close: "Fermer",
-          demo: "Voir la démo",
-          arch: "Architecture n8n",
-          privacy: "Aperçu Confidentiel",
-          noData: "Pourquoi pas de données ?",
-          resultLabel: "Résultat",
-          roleLabel: "Poste occupé",
-          sectorLabel: "Secteur",
-          githubLink: "GitHub du Projet",
-          externalLink: "Voir le Projet"
-        }
-      },
-      recruiter: {
-        filterLabel: "Filtrer par besoin :",
-        all: "Tous les projets",
-        roles: {
-          automation: "IA & Automation",
-          data: "Data & BI",
-          pm: "Product & Dev IA"
-        }
-      },
-      faq: {
-        title: "Questions en Entreprise",
-        sub: "Problématiques concrètes résolues dans ce portfolio.",
-        q1: "Comment traiter des volumes de données ?",
-        q2: "Comment automatiser ma prospection ?",
-        q3: "Comment piloter ma rentabilité ?",
-        q4: "Comment sécuriser mes flux ?"
-      },
-      contact: {
-        title: "Démarrons quelque chose d'incroyable",
-        sub: "Analysons vos processus pour identifier où l'IA peut vous faire gagner des jours de travail.",
-        placeholder: "Posez votre question ici...",
-        send: "Lancer la discussion",
-        chat: {
-          title: "Assistant IA - Antoine",
-          status: "En ligne",
-          welcome: <>Bonjour ! 👋 Je suis l'assistant virtuel d'Antoine.<br/><br/>Antoine est actuellement à la recherche d'une <strong>alternance stimulante pour Septembre 2026</strong>. Si vous avez des enjeux d'automatisation, d'optimisation de workflows ou d'intégration d'IA dans vos processus métier, c'est exactement son domaine d'expertise !<br/><br/>Comment puis-je vous aider aujourd'hui ?</>,
-          suggestions: ['Voir son CV complet', 'Réserver un appel (15 min)', 'Parler d\'un projet']
-        }
-      },
-      education: {
-        title: "Formation d'Excellence",
-        school: "Eugenia School",
-        program: "Group Albert School • Bachelor IA Appliquée à la Gestion d'Entreprise"
-      }
-    },
-    en: {
-      nav: { projects: "Projects", about: "About", contact: "Contact", fit: "Which job do I fit?" },
-      hero: {
-        tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Master Your Data to Unlock <span className="italic text-terracotta font-medium">AI's Potential.</span></>,
-        desc: <>AI is a companion, data is the asset. <strong className="font-semibold text-navy">I structure your workflows</strong> to turn automation into a real operational growth engine.</>,
-        cta1: "Explore solutions",
-        cta2: "Discuss a project"
-      },
-      bento: {
-        title: "Quick Scan",
-        timeTile: { label: "Apprenticeship Rhythm", value: "Sept 2026", sub: "1 week school / 3 weeks company" },
-        bizTile: { 
-          label: "Data Governance & Strategy", 
-          sub: "Mastery of Data • ERP • CRM • Office 365", 
-          desc: "AI is a companion, but data is your company's true asset. I structure your digital heritage to make it actionable and strategic for the long term." 
-        },
-        builderTile: { 
-          label: "Flow Architecture & AI", 
-          sub: "n8n • Python • SQL • AI as Companion", 
-          desc: "Bridge Builder. I design the pipelines that connect your data assets to AI, automating your business processes while maintaining total data control." 
-        }
-      },
-      audit: {
-        nav: "Quick Audit ⚡",
-        title: "Automation Audit",
-        sub: "Describe a time-consuming task, I'll send you a solution proposal.",
-        fieldTask: "What task would you like to automate?",
-        fieldTaskPlaceholder: "Ex: Lead qualification, prospect follow-ups, invoice entry, meeting summaries, email sorting...",
-        fieldTime: "Time spent / week (hours)",
-        fieldEmail: "Professional email",
-        cta: "Get my free audit",
-        success: "Sent! I'll get back to you with a feasibility analysis soon."
-      },
-      projects: {
-        tag: "Case Studies",
-        sectionTitle: <>Impact-First <span className="italic text-navy/70">Portfolio</span>.</>,
-        sectionSub: "Selection of concrete solutions deployed for companies and hackathons.",
-        seeMore: "View details",
-        modal: {
-          pitch: "Corporate Stakes",
-          problem: "The Problem",
-          solution: "The Solution",
-          impact: "The Impact",
-          close: "Close",
-          demo: "Watch Demo",
-          arch: "n8n Architecture",
-          privacy: "Confidential Overview",
-          noData: "Why no real data?",
-          resultLabel: "Result",
-          roleLabel: "Role",
-          sectorLabel: "Sector",
-          githubLink: "Project GitHub",
-          externalLink: "See Project"
-        }
-      },
-      recruiter: {
-        filterLabel: "Filter by need:",
-        all: "All Projects",
-        roles: {
-          automation: "AI & Automation",
-          data: "Data & BI",
-          pm: "Product & AI Dev"
-        }
-      },
-      faq: {
-        title: "Enterprise Challenges",
-        sub: "How my projects address real business issues.",
-        q1: "How to process massive data volumes?",
-        q2: "How to automate lead generation?",
-        q3: "How to track profitability in real-time?",
-        q4: "How to secure financial workflows?"
-      },
-      contact: {
-        title: "Let's start something amazing",
-        sub: "Let's analyze your processes to identify where AI can save you days of work.",
-        placeholder: "Ask your question here...",
-        send: "Start discussion",
-        chat: {
-          title: "AI Assistant - Antoine",
-          status: "Online",
-          welcome: <>Hello! 👋 I'm Antoine's virtual assistant.<br/><br/>Antoine is currently looking for a <strong>challenging apprenticeship starting September 2026</strong>. If you have automation, workflow optimization, or AI integration needs, that's exactly his expertise!<br/><br/>How can I help you today?</>,
-          suggestions: ['View full CV', 'Book a 15-min call', 'Discuss a project']
-        }
-      },
-      education: {
-        title: "Excellence in Education",
-        school: "Eugenia School",
-        program: "Group Albert School • Bachelor IA Applied to Corporate Strategy"
-      }
-    }
-  };
+  const casesRef = useRef(null);
+  const contactRef = useRef(null);
 
-  const content = t[lang];
+  const gameState = useGameState();
+  const content = translations[lang];
 
-  const projects = [
-    {
-      id: 1,
-      title: { fr: "Optimisation IKORY", en: "IKORY Optimization" },
-      tagline: { fr: "Workflows IA pour l'immobilier", en: "AI Workflows for Real Estate" },
-      result: { fr: "-4h de travail/jour", en: "-4h work/day" },
-      resultType: "time",
-      jobRole: "automation",
-      sector: { fr: "Immobilier", en: "Real Estate" },
-      desc: { 
-        fr: "Analyse immobilière automatisée de plusieurs heures à moins de 5 minutes.", 
-        en: "Automated real estate analysis reduced from hours to under 5 minutes." 
-      },
-      problem: { 
-        fr: "Les analystes passaient des heures à traiter manuellement des données pour plus de 150 biens immobiliers, créant un goulot d'étranglement majeur.", 
-        en: "Analysts spent hours manually processing data for 150+ properties, creating a major operational bottleneck." 
-      },
-      solution: { 
-        fr: "Mise en place de workflows complexes via n8n, couplés à des agents IA capables d'analyser et synthétiser les données de 150+ biens en parallèle.", 
-        en: "Implemented complex workflows via n8n, paired with AI agents capable of analyzing and synthesizing data for 150+ properties in parallel." 
-      },
-      impact: { 
-        fr: "Réduction du temps d'analyse de plusieurs heures à moins de 5 minutes. Gain de productivité massif et élimination des erreurs humaines.", 
-        en: "Reduced analysis time from hours to under 5 minutes. Massive productivity gain and elimination of human errors." 
-      },
-      pitch: { 
-        fr: "Convaincre la direction du ROI de l'automatisation face à la résistance au changement des processus historiques.", 
-        en: "Persuading management of automation ROI in the face of resistance to changing historical processes." 
-      },
-      link: "#",
-      color: "bg-navy",
-      video: "/Estimia_ikory.mp4",
-      image: "/n8n_ikory.png",
-      logos: ["/logo/ikory%20logo.png", "/logo/N8n-logo-new.svg.png"]
-    },
-    {
-      id: 2,
-      title: { fr: "Hackathon 3M", en: "3M Hackathon" },
-      tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
-      result: { fr: "Finaliste 🏆", en: "Finalist 🏆" },
-      resultType: "award",
-      jobRole: "pm",
-      sector: { fr: "Marketing Digital", en: "Digital Marketing" },
-      desc: { 
-        fr: "Création d'un système d'automatisation de leads pour Malt via Mistral AI.", 
-        en: "Designed a lead automation system for Malt using Mistral AI." 
-      },
-      problem: { 
-        fr: "La qualification et l’engagement des leads sur la plateforme Malt prenaient trop de temps et manquaient de personnalisation à l’échelle.", 
-        en: "Qualifying and engaging leads on the Malt platform was time-consuming and lacked scaleable personalization." 
-      },
-      solution: { 
-        fr: "Développement d’un agent conversationnel et d’un pipeline d’automatisation via Make.com intégrant le LLM français Mistral AI pour répondre et qualifier automatiquement de nouveaux leads.", 
-        en: "Developed a conversational agent and automation pipeline via Make.com integrating Mistral AI to automatically respond to and qualify new leads." 
-      },
-      impact: { 
-        fr: "Sélectionné comme Finaliste du Hackathon. Conversion et réactivité des réponses améliorées drastiquement.", 
-        en: "Selected as Hackathon Finalist. Drastically improved conversion rates and response times." 
-      },
-      pitch: { 
-        fr: "Synthétiser une solution technique complexe en un pitch impactant devant un jury de directions générales.", 
-        en: "Synthesizing a complex technical solution into an impactful pitch for executive boards." 
-      },
-      link: "#",
-      color: "bg-terracotta/90",
-      logos: ["/logo/malt_logo_3M2.png", "/logo/Mistral-AI-Logo3M3.jpg", "/logo/Make-com-Logo_3M1.jpg"]
-    },
-    {
-      id: 3,
-      title: { fr: "Dashboard Carrefour", en: "Carrefour Dashboard" },
-      tagline: { fr: "Optimisation de marges", en: "Margin Optimization" },
-      result: { fr: "+12% Visibilité", en: "+12% Visibility" },
-      resultType: "metric",
-      jobRole: "data",
-      sector: { fr: "Retail / Grande Distribution", en: "Retail" },
-      desc: { 
-        fr: "Dashboard Looker pour l'optimisation des marges fournisseurs.", 
-        en: "Looker Dashboard for supplier margin optimization." 
-      },
-      problem: { 
-        fr: "Manque de visibilité claire et en temps réel sur la performance et les marges par fournisseur, complexifiant les négociations.", 
-        en: "Lack of clear, real-time visibility into supplier performance and margins, complicating negotiations." 
-      },
-      solution: { 
-        fr: "Création d’un Dashboard Looker interactif consolidant les données complexes pour offrir une vue macro et micro de la rentabilité fournisseur.", 
-        en: "Created an interactive Looker Dashboard consolidating complex data to provide macro and micro views of supplier profitability." 
-      },
-      impact: { 
-        fr: "Facilitation des décisions stratégiques avec un accès instantané aux métriques clés d'optimisation des marges.", 
-        en: "Facilitated strategic decisions with instant access to key metrics for margin optimization." 
-      },
-      pitch: { 
-        fr: "Démocratiser l'accès à la donnée complexe pour des acheteurs non-techniques afin de faciliter les négociations.", 
-        en: "Democratizing access to complex data for non-technical buyers to facilitate negotiations." 
-      },
-      link: "#",
-      looker: "https://lookerstudio.google.com/embed/reporting/e87ceb8c-7107-4c9e-abdd-ddaed2d35a55/page/nkgIF",
-      color: "bg-navy/80",
-      logos: ["/logo/carrefour_logo.gif"]
-    },
-    {
-      id: 4,
-      title: { fr: "Dashboard LVMH", en: "LVMH Dashboard" },
-      tagline: { fr: "Intelligence client via IA", en: "AI Client Intelligence" },
-      result: { fr: "Confidentiel 🔒", en: "Confidential 🔒" },
-      resultType: "metric",
-      jobRole: "pm",
-      sector: { fr: "Luxe", en: "Luxury" },
-      desc: { 
-        fr: "Système d’intelligence assisté par IA pour la structuration de données de vente.", 
-        en: "AI-assisted intelligence system for sales data structuring." 
-      },
-      problem: { 
-        fr: "Nécessité de transformer des insights clients informels en données exploitables pour la stratégie de marque.", 
-        en: "Need to transform informal client insights into actionable data for brand strategy." 
-      },
-      solution: { 
-        fr: "Pipeline d’IA propriétaire traitant les retours terrain pour extraire des tendances de consommation.", 
-        en: "Proprietary AI pipeline processing field feedback to extract consumption trends." 
-      },
-      impact: { 
-        fr: "Optimisation de la connaissance client et aide à la décision stratégique pour les équipes retail.", 
-        en: "Optimized client knowledge and strategic decision support for retail teams." 
-      },
-      pitch: { 
-        fr: "Garantir une confidentialité absolue (Luxe) tout en extrayant des signaux faibles stratégiques pour la marque.", 
-        en: "Ensuring absolute confidentiality (Luxury) while extracting strategic weak signals for the brand." 
-      },
-      link: "https://github.com/antoineMllt1/lvmh-dashboard",
-      image: "/LVMH_1.png",
-      video: "/lvmh_demo.mp4",
-      privacyNotice: { 
-        fr: "En raison des politiques de confidentialité et de protection des données (GDPR/Privacy), aucune donnée réelle ou interface spécifique contenant des informations sensibles ne peut être exposée publiquement pour ce projet.", 
-        en: "Due to privacy and data protection policies (GDPR/Privacy), no real data or specific interfaces containing sensitive information can be publicly disclosed for this project." 
-      },
-      noDataExplanation: {
-        fr: "Les captures d'écran ci-dessus utilisent des données de démonstration anonymisées pour illustrer les fonctionnalités sans compromettre les informations réelles de l'entreprise.",
-        en: "The screenshots above use anonymized demonstration data to illustrate features without compromising actual company information."
-      },
-      color: "bg-navy",
-      logos: ["/logo/lvmh_logo.png"]
-    },
-    {
-      id: 8,
-      title: { fr: "British Airways Analysis", en: "British Airways Analysis" },
-      tagline: { fr: "Showcase Dataviz & Stratégie", en: "Dataviz & Strategy Showcase" },
-      result: { fr: "Audit Complet", en: "Full Audit" },
-      resultType: "metric",
-      jobRole: "data",
-      sector: { fr: "Aéronautique", en: "Aviation" },
-      desc: { 
-        fr: "Analyse approfondie de données aéronautiques pour optimiser les insights opérationnels.", 
-        en: "In-depth analysis of aeronautical data to optimize operational insights." 
-      },
-      problem: { 
-        fr: "Extraire des tendances significatives à partir d'un volume massif de rapports de vols et de feedback passagers non structurés.", 
-        en: "Extracting meaningful trends from a massive volume of flight reports and unstructured passenger feedback." 
-      },
-      solution: { 
-        fr: "Modélisation de données complexe et création d’un dashboard interactif Looker Studio pour visualiser les KPIs critiques.", 
-        en: "Complex data modeling and creation of an interactive Looker Studio dashboard to visualize critical KPIs." 
-      },
-      impact: { 
-        fr: "Démonstration d’une maîtrise complète de la chaîne de valeur de la donnée : de l’extraction à la visualisation stratégique.", 
-        en: "Demonstrated complete mastery of the data value chain: from extraction to strategic visualization." 
-      },
-      pitch: { 
-        fr: "Transformer une masse de données brutes en un audit stratégique clair orienté vers l'aide à la décision.", 
-        en: "Transforming a mass of raw data into a clear strategic audit oriented towards decision support." 
-      },
-      link: "#",
-      looker: "https://lookerstudio.google.com/embed/reporting/7ea719f7-6de6-4841-94b1-0cb21f03153a/page/dI8bE",
-      color: "bg-navy",
-      logos: ["/logo/british_airways_logo.svg"]
-    },
-    {
-      id: 5,
-      title: { fr: "Three Pillars Capital", en: "Three Pillars Capital" },
-      tagline: { fr: "Plateforme Hedge Fund", en: "Hedge Fund Platform" },
-      result: { fr: "Application Production", en: "Production App" },
-      resultType: "metric",
-      jobRole: "pm",
-      sector: { fr: "Finance / Gestion d'actifs", en: "Finance" },
-      desc: { 
-        fr: "Application sécurisée full-stack pour analyser et gérer des portefeuilles de trading étudiants.", 
-        en: "Secure full-stack application to analyze and manage student trading portfolios." 
-      },
-      problem: { 
-        fr: "Le suivi de métriques complexes, du journal de trading et des KPIs de plusieurs étudiants exigeait un outil centralisé et très sécurisé.", 
-        en: "Tracking complex metrics and trading logs for multiple students required a centralized and highly secure tool." 
-      },
-      solution: { 
-        fr: "Conception complète d’un dashboard Next.js avec Supabase et Row Level Security (RLS) pour isoler strictement les portefeuilles des analystes.", 
-        en: "Complete design of a Next.js dashboard with Supabase and Row Level Security (RLS) to strictly isolate analyst portfolios." 
-      },
-      impact: { 
-        fr: "Lancement d’une plateforme robuste (production-grade) centralisant le suivi et offrant une UI d’analyse avec Recharts.", 
-        en: "Launched a robust (production-grade) platform centralizing tracking and offering an analytics UI with Recharts." 
-      },
-      pitch: { 
-        fr: "Développer une interface intuitive pour rendre accessible le suivi de KPIs financiers complexes.", 
-        en: "Developing an intuitive interface to make tracking complex financial KPIs accessible." 
-      },
-      link: "https://github.com/antoineMllt1/ant-s-hedgefund",
-      video: "/simu_hedgefund.mp4",
-      color: "bg-terracotta"
-    },
-    {
-      id: 6,
-      title: { fr: "Simulateur Assurance Vie", en: "Life Insurance Simulator" },
-      tagline: { fr: "Planification financière IA", en: "AI Financial Planning" },
-      result: { fr: "Précision 99%", en: "99% Accuracy" },
-      resultType: "metric",
-      jobRole: "pm",
-      sector: { fr: "Assurances / Fintech", en: "Insurance / Fintech" },
-      desc: { 
-        fr: "Outil interactif de simulation de placements financiers avec projection de rendement.", 
-        en: "Interactive tool for financial investment simulation with yield projections." 
-      },
-      problem: { 
-        fr: "La complexité des produits d’assurance vie rend la projection de gains future illisibles pour les clients non-experts.", 
-        en: "The complexity of life insurance products makes future earnings projections unreadable for non-expert clients." 
-      },
-      solution: { 
-        fr: "Algorithme de calcul dynamique avec interface utilisateur simplifiée et visualisations claires des courbes de croissance.", 
-        en: "Dynamic calculation algorithm with simplified UI and clear growth curve visualizations." 
-      },
-      impact: { 
-        fr: "Amélioration de la compréhension client et aide à la décision pour les placements long terme.", 
-        en: "Improved client understanding and decision support for long-term investments." 
-      },
-      pitch: { 
-        fr: "Simplifier l'expérience utilisateur pour lever les freins à la décision sur des produits financiers complexes.", 
-        en: "Simplifying the user experience to remove decision-making barriers for complex financial products." 
-      },
-      link: "#",
-      video: "/simu-assurancevie.mp4",
-      color: "bg-navy/90"
-    },
-    {
-      id: 7,
-      title: { fr: "Devis Traiteur Auto", en: "Auto Catering Quote" },
-      tagline: { fr: "Automatisation commerciale", en: "Sales Automation" },
-      result: { fr: "-95% délai devis", en: "-95% quote time" },
-      resultType: "time",
-      jobRole: "automation",
-      sector: { fr: "Services / Gastronomie", en: "Services / Catering" },
-      desc: { 
-        fr: "Système de génération automatique de devis pour services de traiteur.", 
-        en: "Automatic quote generation system for catering services." 
-      },
-      problem: { 
-        fr: "La création manuelle de devis prenait plusieurs heures par jour, retardant la signature des contrats.", 
-        en: "Manual quote creation took several hours daily, delaying contract signatures." 
-      },
-      solution: { 
-        fr: "Interface intuitive de sélection d’options générant instantanément un PDF de devis précis basé sur la logique métier.", 
-        en: "Intuitive option selection interface instantly generating accurate PDF quotes based on business logic." 
-      },
-      impact: { 
-        fr: "Passage de 24h à 0s pour la réception d'un devis. Augmentation immédiate du taux de conversion.", 
-        en: "Quote turnaround dropped from 24h to 0s. Immediate increase in conversion rates." 
-      },
-      pitch: { 
-        fr: "Automatiser la partie la plus chronophage du cycle de vente pour se concentrer sur la relation client.", 
-        en: "Automating the most time-consuming part of the sales cycle to focus on customer relationships." 
-      },
-      link: "#",
-      video: "/simulateur_devis_traiteur.mp4",
-      color: "bg-terracotta/80"
-    }
-  ];
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
-  const [activeMedia, setActiveMedia] = useState('video');
+  const handleSelectCase = useCallback((project) => {
+    gameState.declassifyCase(project.id);
+    setSelectedProject(project);
+  }, [gameState]);
 
-  useEffect(() => {
-    if (selectedProject) {
-      if (selectedProject.looker) setActiveMedia('looker');
-      else if (selectedProject.video) setActiveMedia('video');
-      else if (selectedProject.image) setActiveMedia('image');
-    }
-  }, [selectedProject]);
-
-  const [selectedRole, setSelectedRole] = useState('');
-  const projectsRef = React.useRef(null);
-  const contactRef = React.useRef(null);
-  const finalContactRef = React.useRef(null);
-  const recruiterRef = React.useRef(null);
-  const faqRef = React.useRef(null);
+  const handleCloseModal = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
 
   const scrollToSection = (ref) => {
     ref.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-cream font-sans text-navy">
-      {/* Sticky Progress Bar */}
-      <motion.div
-        className="fixed top-0 left-0 right-0 h-1.5 bg-terracotta origin-left z-50 rounded-r-full"
-        style={{ scaleX }}
-      />
+    <div className="min-h-screen bg-void font-sans text-gray-200">
+      {/* Subtle scan lines */}
+      <div className="scanline" />
+      <div className="noise" />
+
+      {/* Intro sequence */}
+      <AnimatePresence>
+        {showIntro && (
+          <IntroSequence content={content.intro} onComplete={handleIntroComplete} />
+        )}
+      </AnimatePresence>
 
       {/* Header */}
-      <header className="fixed top-0 w-full glass-panel z-40 transition-all duration-300">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="font-serif text-2xl font-bold tracking-tight text-navy">
-            Antoine Millot<span className="text-terracotta">.</span>
-          </div>
-          <div className="flex items-center gap-4">
-            {/* Mobile Recruiter Button */}
-            <button 
-              onClick={() => scrollToSection(projectsRef)} 
-              className="xl:hidden flex items-center gap-1.5 text-terracotta font-bold text-xs bg-terracotta/5 px-3 py-1.5 rounded-full border border-terracotta/10"
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              {lang === 'fr' ? 'Filtres' : 'Filters'}
-            </button>
+      {!showIntro && (
+        <>
+          <DossierHeader
+            content={content.header}
+            lang={lang}
+            setLang={setLang}
+            clearanceLevel={gameState.clearanceLevel}
+            clearanceLabels={gameState.clearanceLabels}
+            declassifiedCount={gameState.declassifiedCases.size}
+            totalCases={gameState.totalCases}
+            onLangSwitch={gameState.recordLangSwitch}
+          />
 
-            {/* Language Switcher Moved Outside */}
-            <div className="flex items-center gap-3 bg-navy/5 px-2 py-1 rounded-full border border-navy/10 scale-90 sm:scale-100">
-              <div 
-                className="relative flex items-center bg-white border border-navy/10 rounded-full p-1 cursor-pointer w-16 h-7 select-none"
-                onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}
-              >
-                <div className="flex w-full justify-between px-1.5 z-0 font-bold text-[8px]">
-                  <span className={lang === 'fr' ? 'text-white' : 'text-navy/30'}>FR</span>
-                  <span className={lang === 'en' ? 'text-white' : 'text-navy/30'}>EN</span>
-                </div>
-                <motion.div 
-                  className="absolute bg-terracotta rounded-full h-5 w-7 z-10 flex items-center justify-center shadow-md"
-                  animate={{ x: lang === 'en' ? 28 : 2 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                >
-                  <span className="text-white font-bold text-[8px]">
-                    {lang === 'fr' ? 'FR' : 'EN'}
-                  </span>
-                </motion.div>
-              </div>
-            </div>
+          {/* Hero */}
+          <HeroClassified
+            content={content.hero}
+            clearanceLevel={gameState.clearanceLevel}
+            onInvestigate={() => scrollToSection(casesRef)}
+            onBriefing={() => scrollToSection(contactRef)}
+          />
 
-            <nav className="hidden xl:flex items-center gap-5 text-[13px] font-medium">
-              <button onClick={() => scrollToSection(projectsRef)} className="font-bold text-terracotta hover:text-navy transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta"></span>
-                </span>
-                {lang === 'fr' ? 'Filtres Jobs' : 'Job Filters'}
-              </button>
-              <button onClick={() => scrollToSection(projectsRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.projects}</button>
-              <button onClick={() => scrollToSection(finalContactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.contact}</button>
-              <button onClick={() => scrollToSection(contactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.about}</button>
-              <button 
-                onClick={() => scrollToSection(contactRef)} 
-                className="bg-terracotta text-white px-3 py-1.5 rounded-full font-medium hover:bg-navy transition-all scale-95 whitespace-nowrap"
-              >
-                {content.audit.nav}
-              </button>
-            </nav>
-          </div>
-        </div>
-      </header>
+          {/* Case Board */}
+          <CaseBoard
+            projects={projects}
+            lang={lang}
+            content={content.cases}
+            declassifiedCases={gameState.declassifiedCases}
+            onSelectCase={handleSelectCase}
+            casesRef={casesRef}
+          />
 
-      {/* Hero Section */}
-      <section className="pt-40 lg:pt-48 pb-20 px-6 max-w-7xl mx-auto min-h-[90vh] flex flex-col justify-center relative overflow-hidden">
-        <div className="absolute top-1/4 right-10 w-96 h-96 bg-terracotta/10 rounded-full blur-[100px] -z-10 opacity-50"></div>
-        <div className="absolute bottom-1/4 left-10 w-72 h-72 bg-navy/10 rounded-full blur-[100px] -z-10 opacity-50"></div>
-        
-        <motion.div 
-          initial="hidden" 
-          animate="visible" 
-          variants={staggerContainer}
-          className="max-w-5xl mx-auto text-center"
-        >
-          <motion.h1 variants={fadeInUp} className="font-serif text-6xl md:text-8xl lg:text-[7.5rem] font-bold leading-[1.02] tracking-tight mb-10">
-            {content.hero.title}
-          </motion.h1>
-          
-          <motion.p variants={fadeInUp} className="text-xl md:text-2xl text-navy/70 leading-relaxed mb-14 max-w-3xl mx-auto font-light">
-            {content.hero.desc}
-          </motion.p>
-          
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-6 justify-center">
-            <button 
-              onClick={() => scrollToSection(projectsRef)}
-              className="group flex items-center justify-center gap-2 bg-terracotta text-white px-10 py-5 rounded-full font-medium text-lg hover:bg-[#C25A3D] transition-all hover:shadow-[0_15px_30px_rgba(216,112,80,0.3)] hover:-translate-y-1"
-            >
-              {content.hero.cta1}
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button 
-              onClick={() => scrollToSection(contactRef)}
-              className="flex items-center justify-center gap-2 bg-white text-navy border border-navy/20 px-10 py-5 rounded-full font-medium text-lg hover:border-navy/50 transition-all hover:shadow-lg hover:-translate-y-1"
-            >
-              {content.hero.cta2}
-            </button>
-          </motion.div>
-        </motion.div>
-      </section>
+          {/* Profile Dossier */}
+          <ProfileDossier
+            content={content.profile}
+            isUnlocked={gameState.clearanceLevel >= 3}
+          />
 
+          {/* Contact Terminal */}
+          <ContactTerminal
+            content={content.contact}
+            contactRef={contactRef}
+            onContactVisit={gameState.recordContactVisit}
+          />
 
+          {/* Footer */}
+          <footer className="bg-void border-t border-white/5 py-6 text-center font-mono text-[10px] text-white/20 tracking-wider">
+            &copy; {new Date().getFullYear()} ANTOINE MILLOT &mdash; CLASSIFIED
+          </footer>
 
-      {/* Availability Floating Badge */}
-      <motion.div 
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="fixed bottom-8 left-8 z-50 pointer-events-none"
-      >
-        <div className="bg-white/90 backdrop-blur-md border border-navy/5 p-4 rounded-2xl shadow-2xl flex items-center gap-4 pointer-events-auto hover:-translate-y-1 transition-transform group cursor-pointer" onClick={() => scrollToSection(contactRef)}>
-          <div className="relative">
-            <div className="w-10 h-10 rounded-full bg-navy/5 flex items-center justify-center">
-              <span className="text-xl">🚀</span>
-            </div>
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
-          </div>
-          <div>
-            <p className="text-[10px] uppercase font-bold tracking-widest text-navy/40 leading-none mb-1">Status</p>
-            <p className="text-xs font-bold text-navy whitespace-nowrap">Disponibilité : Sept 2026</p>
-          </div>
-        </div>
-      </motion.div>
+          {/* Intel Progress Widget */}
+          <IntelProgress
+            content={content.intel}
+            intelPercent={gameState.intelPercent}
+            declassifiedCount={gameState.declassifiedCases.size}
+            totalCases={gameState.totalCases}
+            watchedVideos={gameState.watchedVideos.size}
+            clickedGithub={gameState.clickedGithub.size}
+            visitedContact={gameState.visitedContact}
+            switchedLang={gameState.switchedLang}
+          />
 
-      {/* Quick Scan / Bento Grid */}
-      <section className="py-20 bg-white/50 border-y border-navy/5">
-        <div className="max-w-6xl mx-auto px-6">
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
-          >
-            {/* Availability */}
-            <motion.div variants={fadeInUp} className="bg-white p-8 rounded-3xl shadow-sm border border-navy/5 hover:shadow-md transition-shadow group flex flex-col justify-center text-center">
-              <div className="bg-cream w-12 h-12 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition-transform">
-                <Calendar className="text-navy w-6 h-6" />
-              </div>
-              <h3 className="font-serif text-xl font-bold mb-1">{content.bento.timeTile.value}</h3>
-              <p className="text-navy/40 text-[10px] uppercase font-bold tracking-widest mb-2">{content.bento.timeTile.label}</p>
-              <p className="text-navy/60 text-sm leading-tight">{content.bento.timeTile.sub}</p>
-            </motion.div>
+          {/* Achievement Toasts */}
+          <AchievementToast
+            achievement={gameState.achievementQueue[0] || null}
+            lang={lang}
+            title={content.achievements.title}
+            onDismiss={gameState.dismissAchievement}
+          />
+        </>
+      )}
 
-            {/* Business Stack */}
-            <motion.div variants={fadeInUp} className="bg-white p-8 rounded-3xl shadow-sm border border-navy/5 hover:shadow-md transition-shadow group lg:col-span-3 flex flex-col md:flex-row gap-8 items-center">
-              <div className="bg-cream w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 group-hover:rotate-3 transition-transform">
-                <Briefcase className="text-navy w-8 h-8" />
-              </div>
-              <div className="text-center md:text-left">
-                <h3 className="font-serif text-2xl font-bold mb-2">{content.bento.bizTile.label}</h3>
-                <p className="text-navy/40 text-[10px] uppercase font-bold tracking-widest mb-3">{content.bento.bizTile.sub}</p>
-                <p className="text-navy/70 text-sm leading-relaxed max-w-xl">{content.bento.bizTile.desc}</p>
-              </div>
-            </motion.div>
-
-            {/* Builder Stack */}
-            <motion.div variants={fadeInUp} className="bg-navy text-white p-8 rounded-3xl shadow-lg relative overflow-hidden group lg:col-span-4 md:col-span-2 flex flex-col md:flex-row gap-8 items-center">
-              <div className="absolute right-0 top-0 opacity-5 group-hover:scale-110 transition-transform">
-                <Wrench className="w-48 h-48" />
-              </div>
-              <div className="bg-white/10 w-16 h-16 rounded-2xl flex items-center justify-center backdrop-blur-md border border-white/20 shrink-0 relative z-10">
-                <Wrench className="text-white w-8 h-8" />
-              </div>
-              <div className="relative z-10 text-center md:text-left">
-                <h3 className="font-serif text-2xl font-bold mb-2">{content.bento.builderTile.label}</h3>
-                <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest mb-3">{content.bento.builderTile.sub}</p>
-                <p className="text-white/70 text-sm leading-relaxed max-w-xl">{content.bento.builderTile.desc}</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section ref={projectsRef} className="py-24 px-6 max-w-7xl mx-auto scroll-mt-20">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <motion.span 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-terracotta font-semibold tracking-wider uppercase text-sm mb-3 block"
-            >
-              {content.projects.tag}
-            </motion.span>
-            <motion.h2 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="font-serif text-4xl md:text-5xl font-bold"
-            >
-              {content.projects.sectionTitle}
-            </motion.h2>
-          </div>
-
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-wrap items-center gap-3 bg-navy/5 p-2 rounded-2xl border border-navy/10"
-          >
-            <span className="text-[10px] uppercase font-bold text-navy/40 px-3">{content.recruiter.filterLabel}</span>
-            <button 
-              onClick={() => setSelectedRole('')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${!selectedRole ? 'bg-navy text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
-            >
-              {content.recruiter.all}
-            </button>
-            {Object.entries(content.recruiter.roles).map(([key, value]) => (
-              <button 
-                key={key}
-                onClick={() => setSelectedRole(key)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedRole === key ? 'bg-terracotta text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
-              >
-                {value}
-              </button>
-            ))}
-          </motion.div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {[...projects].sort((a, b) => {
-            if (selectedRole) {
-              if (a.jobRole === selectedRole && b.jobRole !== selectedRole) return -1;
-              if (a.jobRole !== selectedRole && b.jobRole === selectedRole) return 1;
-            }
-            return 0;
-          }).map((project, index) => (
-            <motion.div 
-              layout
-              key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className={`bg-white rounded-[2rem] p-2 transition-all duration-500 group flex flex-col border ${selectedRole && project.jobRole === selectedRole ? 'border-terracotta/30 shadow-[0_20px_40px_-15px_rgba(216,112,80,0.15)] ring-2 ring-terracotta/5' : 'border-navy/5'}`}
-            >
-              <div className={`h-48 rounded-[1.5rem] ${project.color} relative overflow-hidden flex flex-col justify-end p-6`}>
-                <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none">
-                  <div className="flex gap-2">
-                    {project.logos && project.logos.map((logo, i) => (
-                      <div key={i} className="bg-white/95 backdrop-blur-sm p-1.5 rounded-lg h-9 flex items-center justify-center min-w-[2.2rem] shadow-sm">
-                        {logo.includes('.') ? (
-                          <img src={logo} alt="Brand" className="h-full w-auto object-contain" />
-                        ) : (
-                          <span className="font-serif font-black text-navy text-[10px] tracking-tighter leading-none">{logo}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="bg-white/20 backdrop-blur-md text-white border border-white/30 px-3 py-1.5 rounded-full text-[10px] font-bold shadow-sm flex items-center gap-1.5 ml-auto">
-                    {project.resultType === 'time' && <Calendar className="w-3 h-3" />}
-                    {project.resultType === 'award' && <Trophy className="w-3 h-3" />}
-                    {project.resultType === 'metric' && <ChevronRight className="w-3 h-3" />}
-                    {project.result[lang]}
-                  </div>
-                </div>
-                
-                {/* Loom Placeholder text overlay */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-navy/40 backdrop-blur-sm z-10 cursor-pointer" onClick={() => setSelectedProject(project)}>
-                  <span className="bg-white text-navy px-4 py-2 rounded-full font-medium flex items-center gap-2">
-                    <ExternalLink className="w-4 h-4" /> {content.projects.seeMore}
-                  </span>
-                </div>
-                
-                <h3 className="font-serif text-2xl font-bold text-white relative z-0">{project.title[lang]}</h3>
-                <p className="text-white/80 text-sm mt-1 relative z-0">{project.tagline[lang]}</p>
-              </div>
-              
-              <div className="p-6 flex flex-col flex-grow">
-                <div className="flex gap-2 mb-4 flex-wrap">
-                  <span className="text-[10px] uppercase font-bold tracking-widest bg-navy/5 text-navy/60 px-2 py-1 rounded-md">
-                    {project.sector[lang]}
-                  </span>
-                </div>
-                <p className="text-navy/70 text-sm mb-6 flex-grow">{project.desc[lang]}</p>
-                <button 
-                  onClick={() => setSelectedProject(project)}
-                  className="w-full py-3 bg-navy/5 text-navy font-medium rounded-xl hover:bg-navy/10 transition-colors flex items-center justify-center gap-2"
-                >
-                  {content.projects.seeMore}
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Education */}
-      <section className="py-20 bg-navy text-white">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <motion.h2 
-            className="font-serif text-3xl md:text-4xl font-bold mb-12"
-          >
-            {content.education.title}
-          </motion.h2>
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-6 bg-white/10 p-2 pr-8 rounded-full border border-white/20 backdrop-blur-md"
-          >
-            <div className="bg-white text-navy w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold shadow-lg">
-              ES
-            </div>
-            <div className="text-left">
-              <h4 className="font-bold text-lg">{content.education.school}</h4>
-              <p className="text-white/70 text-sm">{content.education.program}</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Dual Interface: AI Assistant & Audit Form */}
-      <section ref={contactRef} className="py-32 px-6 max-w-6xl mx-auto" id="audit">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full min-h-[650px]">
-          
-          {/* Column 1: AI Assistant */}
-          <div className="bg-white rounded-[2rem] shadow-xl border border-navy/10 overflow-hidden flex flex-col h-full">
-            <div className="bg-navy p-6 flex items-center justify-between text-white shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center border border-white/30 backdrop-blur-md">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg">{content.contact.chat.title}</h3>
-                  <p className="text-white/70 text-sm flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                    {content.contact.chat.status}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <a href="mailto:contact@antoinemillot.com" className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors">
-                  <Mail className="w-5 h-5"/>
-                </a>
-                <a href="https://linkedin.com/in/antoine-millot" target="_blank" rel="noreferrer" className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors">
-                  <Linkedin className="w-5 h-5"/>
-                </a>
-              </div>
-            </div>
-
-            <div className="flex-1 bg-cream/50 p-6 overflow-y-auto flex flex-col gap-6">
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-full bg-navy text-white flex shrink-0 items-center justify-center shadow-md">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-navy/5 max-w-[85%]">
-                  <div className="text-navy text-sm md:text-base leading-relaxed">
-                    {content.contact.chat.welcome}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-3 items-end w-full">
-                {content.contact.chat.suggestions.map((msg, i) => (
-                  <button key={i} className="bg-terracotta text-white px-5 py-2.5 rounded-2xl rounded-tr-none shadow-sm hover:bg-[#C25A3D] transition-colors text-sm font-medium w-fit">
-                    {msg}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 bg-white border-t border-navy/10 shrink-0">
-              <div className="flex items-center gap-2 bg-navy/5 rounded-full p-2 pr-4 border border-navy/10 focus-within:border-terracotta/50 focus-within:bg-white transition-all">
-                <input 
-                  type="text" 
-                  placeholder={content.contact.placeholder}
-                  className="bg-transparent flex-1 px-4 py-2 outline-none text-navy placeholder:text-navy/40"
-                />
-                <button className="bg-navy text-white p-2.5 rounded-full hover:bg-terracotta transition-colors">
-                  <Send className="w-4 h-4 ml-0.5" />
-                </button>
-              </div>
-              <div className="mt-2 text-center">
-                <span className="text-[10px] uppercase font-bold text-navy/30 tracking-widest">{content.contact.send}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Column 2: Audit Express Form */}
-          <div className="bg-navy text-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col h-full border border-white/5 relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-terracotta/10 rounded-full blur-3xl -z-0"></div>
-            
-            <div className="p-8 border-b border-white/10 relative z-10 shrink-0">
-              <h3 className="font-serif text-2xl font-bold mb-2 flex items-center gap-3">
-                <Wrench className="w-6 h-6 text-terracotta" />
-                {content.audit.title}
-              </h3>
-              <p className="text-white/60 text-sm leading-relaxed">{content.audit.sub}</p>
-            </div>
-
-            <div className="flex-1 p-8 overflow-y-auto relative z-10">
-              {auditSubmitted ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12 flex flex-col items-center justify-center h-full"
-                >
-                  <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mb-6">
-                    <span className="text-4xl">🚀</span>
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4">{content.audit.success}</h3>
-                </motion.div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTask}</label>
-                    <textarea 
-                      value={auditForm.task}
-                      onChange={(e) => setAuditForm({...auditForm, task: e.target.value})}
-                      placeholder={content.audit.fieldTaskPlaceholder}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors min-h-[150px] outline-none text-sm"
-                    />
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldTime}</label>
-                      <input 
-                        type="number"
-                        value={auditForm.time}
-                        onChange={(e) => setAuditForm({...auditForm, time: e.target.value})}
-                        placeholder="Ex: 5"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors outline-none text-sm"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold">{content.audit.fieldEmail}</label>
-                      <input 
-                        type="email"
-                        value={auditForm.email}
-                        onChange={(e) => setAuditForm({...auditForm, email: e.target.value})}
-                        placeholder="pro@entreprise.com"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:border-terracotta transition-colors outline-none text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <button 
-                    onClick={() => setAuditSubmitted(true)}
-                    className="w-full bg-terracotta text-white py-5 rounded-2xl font-bold text-lg hover:bg-[#C25A3D] transition-all shadow-xl hover:-translate-y-1 mt-4"
-                  >
-                    {content.audit.cta}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Enterprise FAQ Section */}
-      <section ref={faqRef} className="py-24 px-6 max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-navy mb-4">{content.faq.title}</h2>
-          <p className="text-navy/60 text-lg">{content.faq.sub}</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {[
-            { q: content.faq.q1, id: 1 },
-            { q: content.faq.q2, id: 2 },
-            { q: content.faq.q3, id: 3 },
-            { q: content.faq.q4, id: 5 }
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              whileHover={{ scale: 1.02 }}
-              onClick={() => setSelectedProject(projects.find(p => p.id === item.id))}
-              className="bg-cream p-8 rounded-[2rem] border border-navy/5 cursor-pointer hover:shadow-xl transition-all group flex items-start gap-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-navy text-white flex shrink-0 items-center justify-center shadow-lg group-hover:bg-terracotta transition-colors">
-                <ShieldQuestion className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-navy text-lg mb-2 group-hover:text-terracotta transition-colors">{item.q}</h3>
-                <p className="text-navy/50 text-sm flex items-center gap-2">
-                  {lang === 'fr' ? "Voir la solution apportée" : "See the implemented solution"}
-                  <ArrowRight className="w-4 h-4" />
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Bottom Contact Section */}
-      <section ref={finalContactRef} className="py-20 px-6 max-w-4xl mx-auto">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="bg-navy rounded-[3rem] p-12 text-center text-white relative overflow-hidden shadow-2xl"
-        >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-terracotta/20 rounded-full blur-[100px] -z-0"></div>
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full blur-[80px] -z-0"></div>
-          
-          <div className="relative z-10">
-            <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6">Prêt à collaborer ?</h2>
-            <p className="text-white/60 mb-12 max-w-xl mx-auto text-lg">
-              {lang === 'fr' ? "Discutons de vos besoins en automatisation et en IA pour transformer vos processus dès aujourd'hui." : "Let's discuss your automation and AI needs to transform your processes today."}
-            </p>
-            
-            <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
-              <a 
-                href="mailto:contact@antoinemillot.com" 
-                className="group flex items-center gap-4 bg-white text-navy px-8 py-4 rounded-2xl font-bold hover:bg-terracotta hover:text-white transition-all hover:-translate-y-1 shadow-lg"
-              >
-                <div className="w-10 h-10 rounded-full bg-navy/5 flex items-center justify-center group-hover:bg-white/20">
-                  <Mail className="w-5 h-5 text-navy group-hover:text-white" />
-                </div>
-                contact@antoinemillot.com
-              </a>
-              
-              <a 
-                href="https://linkedin.com/in/antoine-millot" 
-                target="_blank" 
-                rel="noreferrer" 
-                className="group flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-2xl font-bold hover:bg-white hover:text-navy transition-all hover:-translate-y-1 shadow-lg"
-              >
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-navy/10">
-                  <Linkedin className="w-5 h-5 text-white group-hover:text-navy" />
-                </div>
-                LinkedIn Profile
-              </a>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      <footer className="bg-cream py-8 border-t border-navy/10 text-center text-navy/60 text-sm">
-        <p>© {new Date().getFullYear()} Antoine Millot • IA & Automation</p>
-      </footer>
-
-      {/* Project Modal */}
+      {/* Case Modal */}
       <AnimatePresence>
         {selectedProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }} 
-              animate={{ opacity: 1 }} 
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedProject(null)}
-              className="absolute inset-0 bg-navy/60 backdrop-blur-sm"
-            />
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl relative z-10 overflow-hidden max-h-[90vh] overflow-y-auto"
-            >
-              <button 
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-6 right-6 p-2 bg-white/50 backdrop-blur rounded-full hover:bg-black/5 transition-colors z-20"
-              >
-                <X className="w-5 h-5 text-navy" />
-              </button>
-              
-              <div className={`h-48 ${selectedProject.color} p-8 flex flex-col justify-end relative overflow-hidden`}>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent z-0"></div>
-                <h3 className="font-serif text-4xl font-bold text-white relative z-10 mb-2">{selectedProject.title[lang]}</h3>
-                <div className="inline-flex items-center gap-2 bg-white text-navy px-4 py-1.5 rounded-full text-sm font-bold w-fit shadow-lg z-10">
-                  {selectedProject.resultType === 'time' && <Calendar className="w-4 h-4 text-terracotta" />}
-                  {selectedProject.resultType === 'award' && <Trophy className="w-4 h-4 text-terracotta" />}
-                  {selectedProject.resultType === 'metric' && <ChevronRight className="w-4 h-4 text-terracotta" />}
-                  {content.projects.modal.resultLabel} : {selectedProject.result[lang]}
-                </div>
-              </div>
-              
-              <div className="p-8 md:p-10 space-y-8">
-                {/* Visualizer (Looker, Video, or Image) */}
-                {(selectedProject.looker || selectedProject.video || selectedProject.image) && (
-                  <div className="space-y-4">
-                    {/* Media Type Switcher (only if multiple) */}
-                    {((selectedProject.video && selectedProject.image) || (selectedProject.looker && selectedProject.video)) && (
-                      <div className="flex gap-2">
-                        {selectedProject.video && (
-                          <button 
-                            onClick={() => setActiveMedia('video')}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${activeMedia === 'video' ? 'bg-navy text-white' : 'bg-navy/5 text-navy hover:bg-navy/10'}`}
-                          >
-                            {content.projects.modal.demo}
-                          </button>
-                        )}
-                        {selectedProject.image && (
-                          <button 
-                            onClick={() => setActiveMedia('image')}
-                            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${activeMedia === 'image' ? 'bg-navy text-white' : 'bg-navy/5 text-navy hover:bg-navy/10'}`}
-                          >
-                            {content.projects.modal.arch}
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="w-full aspect-video bg-navy/5 rounded-2xl overflow-hidden shadow-2xl border border-navy/10 relative">
-                      {activeMedia === 'looker' && selectedProject.looker && (
-                        <iframe 
-                          src={selectedProject.looker} 
-                          className="w-full h-full border-0"
-                          allowFullScreen
-                          loading="lazy"
-                        ></iframe>
-                      )}
-                      {activeMedia === 'video' && selectedProject.video && (
-                        <video 
-                          src={selectedProject.video} 
-                          controls 
-                          autoPlay 
-                          loop 
-                          muted 
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                      {activeMedia === 'image' && selectedProject.image && (
-                        <img 
-                          src={selectedProject.image} 
-                          alt="Architecture" 
-                          className="w-full h-full object-contain bg-white"
-                        />
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* No Data Explanation (if media is present but anonymized) */}
-                {selectedProject.noDataExplanation && (selectedProject.video || selectedProject.image || selectedProject.looker) && (
-                  <div className="bg-navy/5 border border-navy/10 p-6 rounded-2xl flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-navy/10 flex shrink-0 items-center justify-center text-navy/40">
-                      <Bot className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-navy text-sm mb-0.5">{content.projects.modal.noData}</h4>
-                      <p className="text-navy/60 text-xs leading-relaxed italic">
-                        {selectedProject.noDataExplanation[lang]}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Privacy Notice Fallback (if no media at all) */}
-                {selectedProject.privacyNotice && !selectedProject.looker && !selectedProject.video && !selectedProject.image && (
-                  <div className="bg-navy/5 border border-navy/10 p-8 rounded-2xl flex flex-col items-center text-center space-y-4">
-                    <div className="w-16 h-16 rounded-full bg-navy/10 flex items-center justify-center text-navy/40">
-                      <Bot className="w-8 h-8" />
-                    </div>
-                    <div className="max-w-md">
-                      <h4 className="font-bold text-navy mb-2">{content.projects.modal.privacy}</h4>
-                      <p className="text-navy/60 text-sm leading-relaxed">
-                        {selectedProject.privacyNotice[lang]}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-4 mb-8">
-                  <div className="bg-navy/5 px-4 py-2 rounded-xl border border-navy/10">
-                    <p className="text-[10px] uppercase font-bold text-navy/40 tracking-widest mb-1">{content.projects.modal.sectorLabel}</p>
-                    <p className="font-bold text-navy">{selectedProject.sector[lang]}</p>
-                  </div>
-                </div>
-
-                <div className="bg-terracotta/5 border border-terracotta/10 p-6 rounded-2xl">
-                  <h4 className="flex items-center gap-2 font-bold text-terracotta mb-3">
-                    <MessageSquare className="w-5 h-5" /> {content.projects.modal.pitch}
-                  </h4>
-                  <p className="text-navy text-base italic leading-relaxed">"{selectedProject.pitch[lang]}"</p>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div className="bg-cream/50 p-6 rounded-2xl">
-                  <h4 className="flex items-center gap-2 font-bold text-navy mb-3">
-                      <div className="w-2 h-2 rounded-full bg-red-400"></div> {content.projects.modal.problem}
-                    </h4>
-                    <p className="text-navy/70 text-sm leading-relaxed">{selectedProject.problem[lang]}</p>
-                  </div>
-                  
-                  <div className="bg-cream/50 p-6 rounded-2xl">
-                    <h4 className="flex items-center gap-2 font-bold text-navy mb-3">
-                      <div className="w-2 h-2 rounded-full bg-terracotta"></div> {content.projects.modal.solution}
-                    </h4>
-                    <p className="text-navy/70 text-sm leading-relaxed">{selectedProject.solution[lang]}</p>
-                  </div>
-                </div>
-
-                <div className="bg-navy p-6 rounded-2xl text-white">
-                  <h4 className="flex items-center gap-2 font-bold mb-3 text-white">
-                    <Trophy className="w-5 h-5 text-terracotta" /> {content.projects.modal.impact}
-                  </h4>
-                  <p className="text-white/80 text-base leading-relaxed">{selectedProject.impact[lang]}</p>
-                </div>
-              </div>
-              
-              <div className="bg-navy/5 p-6 border-t border-navy/10 flex justify-end gap-4">
-                <button 
-                  onClick={() => setSelectedProject(null)}
-                  className="px-6 py-2.5 text-navy font-medium hover:bg-navy/10 rounded-full transition-colors"
-                >
-                  {content.projects.modal.close}
-                </button>
-                {selectedProject.link && selectedProject.link !== "#" && (
-                  <a 
-                    href={selectedProject.link} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    className="flex items-center gap-2 px-6 py-2.5 bg-terracotta text-white font-medium rounded-full hover:bg-[#C25A3D] transition-colors shadow-md shadow-terracotta/20"
-                  >
-                    <ExternalLink className="w-4 h-4" /> 
-                    {selectedProject.link.includes('github.com') 
-                      ? content.projects.modal.githubLink 
-                      : content.projects.modal.externalLink}
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          </div>
+          <CaseModal
+            project={selectedProject}
+            lang={lang}
+            content={content.modal}
+            onClose={handleCloseModal}
+            onVideoWatch={gameState.recordVideoWatch}
+            onGithubClick={gameState.recordGithubClick}
+          />
         )}
       </AnimatePresence>
     </div>
