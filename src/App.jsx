@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { 
@@ -21,8 +21,23 @@ import {
   Wrench,
   LineChart,
   ChevronDown,
-  ShieldQuestion
+  ShieldQuestion,
+  Search
 } from 'lucide-react';
+
+// Game Imports
+import useGameState from './game/hooks/useGameState';
+import IntroSequence from './game/components/IntroSequence';
+import DossierHeader from './game/components/DossierHeader';
+import HeroClassified from './game/components/HeroClassified';
+import CaseBoard from './game/components/CaseBoard';
+import CaseModal from './game/components/CaseModal';
+import ProfileDossier from './game/components/ProfileDossier';
+import ContactTerminal from './game/components/ContactTerminal';
+import IntelProgress from './game/components/IntelProgress';
+import AchievementToast from './game/components/AchievementToast';
+import { projects as gameProjects } from './game/data/projects';
+import { translations as gameTranslations } from './game/data/translations';
 
 // Animation variants
 const fadeInUp = {
@@ -55,6 +70,29 @@ export default function App() {
   const [auditForm, setAuditForm] = useState({ task: '', time: '', email: '' });
   const [auditSubmitted, setAuditSubmitted] = useState(false);
 
+  // Game Mode State
+  const [isGameMode, setIsGameMode] = useState(false);
+  const [showGameIntro, setShowGameIntro] = useState(false);
+  const [selectedGameProject, setSelectedGameProject] = useState(null);
+  const gameState = useGameState();
+  const gameContent = gameTranslations?.[lang] || gameTranslations?.['fr'] || {};
+  const casesRef = useRef(null);
+
+  const handleStartGame = () => {
+    setIsGameMode(true);
+    setShowGameIntro(true);
+    window.scrollTo(0, 0);
+  };
+
+  const handleIntroComplete = useCallback(() => {
+    setShowGameIntro(false);
+  }, []);
+
+  const handleSelectCase = useCallback((project) => {
+    gameState.declassifyCase(project.id);
+    setSelectedGameProject(project);
+  }, [gameState]);
+
   // Chat AI State
   const [chatMessages, setChatMessages] = useState([]);
   const [userInput, setUserInput] = useState("");
@@ -67,7 +105,8 @@ export default function App() {
   const systemPrompt = `Tu es l'assistant IA de Antoine Millot. Réponds de manière concise, professionnelle et légèrement enthousiaste.
   
   CONTEXTE ANTOINE :
-  - Profil : Étudiant à Eugenia School (promo 2026), spécialisé en IA appliquée au Business.
+  - Profil : Étudiant à Eugenia School (promo 2026), spécialisé en IA appliquée au Business et Data Analysis.
+  - Vision : Exploiter la Data pour piloter l'impact stratégique et l'IA pour automatiser la valeur ajoutée.
   - Recherche : Alternance en IA / Automation / Data pour Septembre 2026.
   - Projets clés : 
     * IKORY : Automatisation de la prospection immobilière (n8n, Scraping, LLM). gain de temps de 4h/jour.
@@ -158,23 +197,24 @@ export default function App() {
       nav: { projects: "Projets", about: "À propos", contact: "Contact", fit: "Je fit quel job ?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Simplifier votre gestion pour libérer <span className="italic text-terracotta font-medium">votre temps.</span></>,
-        desc: <>Expert en automatisation et optimisation. <strong className="font-semibold text-navy">Je structure votre quotidien</strong> pour éliminer les tâches répétitives et booster votre efficacité.</>,
+        title: <>L'IA et la Data pour libérer votre <span className="italic text-terracotta font-medium">temps.</span></>,
+        desc: <>Data Analyst & AI Builder. Je transforme vos données en insights actionnables et vos workflows en systèmes automatisés pour éliminer les tâches répétitives.</>,
         cta1: "Voir mes solutions",
-        cta2: "Discuter d'un projet"
+        cta2: "Discuter d'un projet",
+        gameCta: "Mener l'enquête"
       },
       bento: {
         title: "Quick Scan",
         timeTile: { label: "Rythme Alternance", value: "Sept 2026", sub: "1 sem. école / 3 sem. entreprise" },
         bizTile: { 
-          label: "Expérience Pro", 
-          sub: "Ce que j'apporte en entreprise", 
-          desc: "Simplifier vos processus métiers. Je structure vos outils pour éliminer les tâches répétitives et gagner en efficacité opérationnelle." 
+          label: "Data & Productivité", 
+          sub: "Mon impact en entreprise", 
+          desc: "Transformer la donnée en gain de temps. J'allie analyse stratégique et IA pour identifier les goulots d'étranglement et libérer vos équipes des tâches répétitives." 
         },
         builderTile: { 
-          label: "Projets Perso", 
-          sub: "Ce que je crée par passion", 
-          desc: "Créer des outils intelligents. En dehors de l'entreprise, je développe des solutions sur-mesure pour explorer tout le potentiel du code." 
+          label: "Vitesse & IA", 
+          sub: "Ce que je bâtis en perso", 
+          desc: "Accélérer avec l'IA générative. Je développe des agents autonomes et des intégrations LLM pour décupler la vitesse d'exécution de vos processus." 
         }
       },
       audit: {
@@ -224,7 +264,7 @@ export default function App() {
         sub: "Problématiques concrètes résolues dans ce portfolio.",
         q1: "Comment traiter des volumes de données ?",
         q2: "Comment automatiser ma prospection ?",
-        q3: "Comment piloter ma rentabilité ?",
+        q3: "Comment libérer du temps opérationnel ?",
         q4: "Comment sécuriser mes flux ?"
       },
       contact: {
@@ -249,9 +289,9 @@ export default function App() {
     en: {
       nav: { projects: "Projects", about: "About", contact: "Contact", fit: "Which job do I fit?" },
       hero: {
-        tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>Simplifying your management to free up <span className="italic text-terracotta font-medium">your time.</span></>,
-        desc: <>Expert in automation and optimization. <strong className="font-semibold text-navy">I structure your daily tasks</strong> to eliminate repetitive work and boost your efficiency.</>,
+        tag: "Bachelor IA Applied to Business Management • Eugenia School",
+        title: <>AI and Data to reclaim your <span className="italic text-terracotta font-medium">time.</span></>,
+        desc: <>Data Analyst & AI Builder. I transform your data into actionable insights and your workflows into automated systems to eliminate repetitive tasks.</>,
         cta1: "Explore solutions",
         cta2: "Discuss a project"
       },
@@ -259,14 +299,14 @@ export default function App() {
         title: "Quick Scan",
         timeTile: { label: "Apprenticeship Rhythm", value: "Sept 2026", sub: "1 week school / 3 weeks company" },
         bizTile: { 
-          label: "Pro Experience", 
-          sub: "What I bring to your company", 
-          desc: "Simplifying business processes. I structure your tools to eliminate repetitive tasks and increase operational efficiency." 
+          label: "Data & Productivity", 
+          sub: "Strategic impact for you", 
+          desc: "Transforming data into time savings. I combine strategic analysis and AI to identify bottlenecks and free your teams from repetitive tasks." 
         },
         builderTile: { 
-          label: "Personal Projects", 
-          sub: "What I create out of passion", 
-          desc: "Building intelligent tools. Outside of the office, I develop custom solutions to explore the full potential of code." 
+          label: "Speed & AI", 
+          sub: "What I build personally", 
+          desc: "Accelerating with Generative AI. I build autonomous agents and LLM integrations to multiply the execution speed of your processes." 
         }
       },
       audit: {
@@ -316,7 +356,7 @@ export default function App() {
         sub: "How my projects address real business issues.",
         q1: "How to process massive data volumes?",
         q2: "How to automate lead generation?",
-        q3: "How to track profitability in real-time?",
+        q3: "How to free up operational time?",
         q4: "How to secure financial workflows?"
       },
       contact: {
@@ -636,6 +676,103 @@ export default function App() {
     ref.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  if (isGameMode) {
+    return (
+      <div className="min-h-screen bg-void font-sans text-gray-200 selection:bg-gold/30 selection:text-gold">
+        {/* Subtle scan lines */}
+        <div className="scanline" />
+        <div className="noise" />
+
+        {/* Intro sequence */}
+        <AnimatePresence>
+          {showGameIntro && (
+            <IntroSequence content={gameContent.intro} onComplete={handleIntroComplete} />
+          )}
+        </AnimatePresence>
+
+        <DossierHeader 
+          content={gameContent.header}
+          lang={lang} 
+          setLang={setLang} 
+          clearanceLevel={gameState.clearanceLevel}
+          clearanceLabels={gameState.clearanceLabels}
+          declassifiedCount={gameState.declassifiedCases.size}
+          totalCases={gameState.totalCases}
+          onLangSwitch={gameState.recordLangSwitch}
+          onExit={() => setIsGameMode(false)} 
+        />
+
+        <main className="pt-20 pb-12 px-4 md:px-6 max-w-7xl mx-auto space-y-12">
+          {/* Hero Classified */}
+          <HeroClassified 
+            content={gameContent.hero} 
+            clearanceLevel={gameState.clearanceLevel}
+          />
+
+          {/* Intel Stats */}
+          <IntelProgress 
+            content={gameContent.intel}
+            intelPercent={gameState.intelPercent}
+            declassifiedCount={gameState.declassifiedCases.size}
+            totalCases={gameState.totalCases}
+            watchedVideos={gameState.watchedVideos.size}
+            clickedGithub={gameState.clickedGithub.size}
+            visitedContact={gameState.visitedContact}
+            switchedLang={gameState.switchedLang}
+          />
+
+          {/* Case Board (Projects) */}
+          <CaseBoard 
+            projects={gameProjects} 
+            lang={lang}
+            content={gameContent.cases}
+            declassifiedCases={gameState.declassifiedCases}
+            onSelectCase={handleSelectCase}
+            casesRef={casesRef}
+          />
+
+          {/* Profile Dossier (About) */}
+          <ProfileDossier 
+            content={gameContent.profile} 
+            isUnlocked={gameState.clearanceLevel >= 3}
+          />
+
+          {/* Secure Contact (Contact) */}
+          <ContactTerminal 
+            content={gameContent.contact} 
+            contactRef={contactRef}
+            onContactVisit={gameState.recordContactVisit}
+          />
+        </main>
+
+        {/* Modals & Overlays */}
+        <AnimatePresence>
+          {selectedGameProject && (
+            <CaseModal 
+              project={selectedGameProject} 
+              onClose={() => setSelectedGameProject(null)} 
+              lang={lang}
+              content={gameContent.modal}
+              onVideoWatch={gameState.recordVideoWatch}
+              onGithubClick={gameState.recordGithubClick}
+            />
+          )}
+        </AnimatePresence>
+
+        <AchievementToast 
+          achievement={gameState.achievementQueue[0]} 
+          lang={lang}
+          title={gameContent.achievements.title}
+          onDismiss={gameState.dismissAchievement}
+        />
+
+        <footer className="mt-20 py-8 border-t border-gold/10 text-center font-mono text-[10px] text-gold/40 tracking-widest uppercase">
+          {gameContent.footer.secure}
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-cream font-sans text-navy">
       {/* Sticky Progress Bar */}
@@ -683,6 +820,13 @@ export default function App() {
             </div>
 
             <nav className="hidden xl:flex items-center gap-5 text-[13px] font-medium">
+              <button 
+                onClick={handleStartGame}
+                className="flex items-center gap-2 bg-navy text-white px-4 py-2 rounded-full hover:bg-terracotta transition-all group"
+              >
+                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                {content.hero.gameCta}
+              </button>
               <button onClick={() => scrollToSection(projectsRef)} className="font-bold text-terracotta hover:text-navy transition-colors whitespace-nowrap flex items-center gap-1.5">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
@@ -725,6 +869,13 @@ export default function App() {
             </motion.p>
             
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4">
+              <button 
+                onClick={handleStartGame}
+                className="group flex items-center justify-center gap-2 bg-navy text-white px-7 py-3.5 rounded-full font-medium text-base hover:bg-terracotta transition-all hover:shadow-[0_15px_30px_rgba(10,25,47,0.3)] hover:-translate-y-1"
+              >
+                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                {content.hero.gameCta}
+              </button>
               <button 
                 onClick={() => scrollToSection(projectsRef)}
                 className="group flex items-center justify-center gap-2 bg-terracotta text-white px-7 py-3.5 rounded-full font-medium text-base hover:bg-[#C25A3D] transition-all hover:shadow-[0_15px_30px_rgba(216,112,80,0.3)] hover:-translate-y-1"
