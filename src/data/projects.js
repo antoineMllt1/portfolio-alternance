@@ -6,7 +6,7 @@ export const projects = [
     tagline: { fr: "Workflows IA pour l'immobilier", en: "AI Workflows for Real Estate" },
     result: { fr: "-4h de travail/jour", en: "-4h work/day" },
     resultType: "time",
-    jobRole: "automation",
+    jobRole: "data",
     sector: { fr: "Immobilier", en: "Real Estate" },
     desc: {
       fr: "Analyse immobilière automatisée de plusieurs heures à moins de 5 minutes.",
@@ -40,7 +40,7 @@ export const projects = [
     tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
     result: { fr: "Finaliste \u{1F3C6}", en: "Finalist \u{1F3C6}" },
     resultType: "award",
-    jobRole: "pm",
+    jobRole: "automation",
     sector: { fr: "Marketing Digital", en: "Digital Marketing" },
     desc: {
       fr: "Création d'un système d'automatisation de leads pour Malt via Mistral AI.",
@@ -105,7 +105,7 @@ export const projects = [
     tagline: { fr: "Intelligence client via IA", en: "AI Client Intelligence" },
     result: { fr: "Confidentiel \u{1F512}", en: "Confidential \u{1F512}" },
     resultType: "metric",
-    jobRole: "pm",
+    jobRole: "automation",
     sector: { fr: "Luxe", en: "Luxury" },
     desc: {
       fr: "Système d'intelligence assisté par IA pour la structuration de données de vente.",
@@ -147,7 +147,7 @@ export const projects = [
     tagline: { fr: "Plateforme Hedge Fund", en: "Hedge Fund Platform" },
     result: { fr: "Application Production", en: "Production App" },
     resultType: "metric",
-    jobRole: "pm",
+    jobRole: "business",
     sector: { fr: "Finance / Gestion d'actifs", en: "Finance" },
     desc: {
       fr: "Application sécurisée full-stack pour analyser et gérer des portefeuilles de trading étudiants.",
@@ -179,7 +179,7 @@ export const projects = [
     tagline: { fr: "Planification financière IA", en: "AI Financial Planning" },
     result: { fr: "Précision 99%", en: "99% Accuracy" },
     resultType: "metric",
-    jobRole: "pm",
+    jobRole: "business",
     sector: { fr: "Assurances / Fintech", en: "Insurance / Fintech" },
     desc: {
       fr: "Outil interactif de simulation de placements financiers avec projection de rendement.",
@@ -268,5 +268,69 @@ export const projects = [
     link: "#",
     looker: "https://lookerstudio.google.com/embed/reporting/7ea719f7-6de6-4841-94b1-0cb21f03153a/page/dI8bE",
     logos: ["/logo/british_airways_logo.svg"]
+  },
+  {
+    id: 9,
+    caseNumber: "009",
+    title: { fr: "Meridian", en: "Meridian" },
+    tagline: { fr: "SaaS de veille consulting IA", en: "AI Consulting Intelligence SaaS" },
+    result: { fr: "3 semaines → 3 minutes", en: "3 weeks → 3 minutes" },
+    resultType: "time",
+    jobRole: "business",
+    sector: { fr: "Conseil / SaaS", en: "Consulting / SaaS" },
+    desc: {
+      fr: "Plateforme IA qui automatise la recherche stratégique en cabinet de conseil.",
+      en: "AI platform that automates strategic research for consulting firms."
+    },
+    problem: {
+      fr: "Les missions de conseil exigent des recherches approfondies — concurrents, marchés, réglementations — qui prennent des semaines et mobilisent des ressources senior à faible valeur ajoutée.",
+      en: "Consulting engagements require deep research — competitors, markets, regulations — that takes weeks and ties up senior resources on low-value work."
+    },
+    solution: {
+      fr: "Construction d'une plateforme qui lit et analyse automatiquement des centaines de sources — sites concurrents, rapports financiers, presse — et les synthétise en un livrable structuré et sourcé. Chaque conclusion est justifiée, rien n'est inventé.",
+      en: "Built a platform that automatically reads and analyzes hundreds of sources — competitor sites, financial reports, press — and synthesizes them into a structured, fully-cited deliverable. Every conclusion is backed by evidence, nothing is invented."
+    },
+    impact: {
+      fr: "Réduction du temps de recherche de 3 semaines à 3 minutes. Livrables qualité cabinet générés instantanément avec citations complètes.",
+      en: "Research time reduced from 3 weeks to 3 minutes. Consulting-grade deliverables generated instantly with full citations."
+    },
+    pitch: {
+      fr: "Convaincre des cabinets de conseil d'intégrer un outil IA dans leurs processus — en garantissant que chaque output soit auditable, sourcé et défendable face au client.",
+      en: "Convincing consulting firms to integrate an AI tool into their workflows — by guaranteeing every output is auditable, sourced, and defensible in front of clients."
+    },
+    link: "https://github.com/antoineMllt1/meridian",
+    image: "/ConsultingSaasMeridian.png"
+  },
+  {
+    id: 10,
+    caseNumber: "010",
+    title: { fr: "RiskScope", en: "RiskScope" },
+    tagline: { fr: "Intelligence risque pour le Private Equity", en: "Risk Intelligence for Private Equity" },
+    result: { fr: "Mémo IC en 3 min", en: "IC Memo in 3 min" },
+    resultType: "time",
+    jobRole: "data",
+    sector: { fr: "Finance / Private Equity", en: "Finance / Private Equity" },
+    desc: {
+      fr: "Application full-stack générant des mémos de risque institutionnels pour les analystes PE.",
+      en: "Full-stack application generating institutional-grade risk memos for PE analysts."
+    },
+    problem: {
+      fr: "Les analystes PE passent des heures à agréger manuellement des données publiques disparates pour produire des mémos de due diligence — un processus lent, incohérent et sujet aux biais.",
+      en: "PE analysts spend hours manually aggregating disparate public data to produce due diligence memos — a slow, inconsistent, and bias-prone process."
+    },
+    solution: {
+      fr: "Construction d'un outil qui analyse automatiquement une entreprise cible sous 5 angles — réputation, finances, ESG, réglementation, opérationnel — en croisant des centaines de sources publiques. Il produit ensuite un mémo de risque structuré avec un verdict clair : investir, investiguer davantage, ou passer.",
+      en: "Built a tool that automatically analyzes a target company across 5 dimensions — reputation, financials, ESG, regulatory, operational — by cross-referencing hundreds of public sources. It then produces a structured risk memo with a clear verdict: invest, investigate further, or pass."
+    },
+    impact: {
+      fr: "Génération d'un mémo de risque de qualité Investment Committee en moins de 3 minutes. Chaque affirmation est sourcée et vérifiable.",
+      en: "Investment Committee-quality risk memo generated in under 3 minutes. Every claim is sourced and verifiable."
+    },
+    pitch: {
+      fr: "Reproduire le niveau d'analyse d'un fonds top-tier (KKR, Blackstone) dans un outil accessible à un analyste junior, sans sacrifier la rigueur institutionnelle.",
+      en: "Replicating the analysis standard of a top-tier fund (KKR, Blackstone) in a tool accessible to a junior analyst, without sacrificing institutional rigor."
+    },
+    link: "https://github.com/antoineMllt1/riskscope",
+    video: "/Riskscope_PEforge.mp4"
   }
 ];

@@ -55,6 +55,18 @@ const staggerContainer = {
   }
 };
 
+function renderMarkdown(text) {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    return part.split('\n').map((line, j, arr) => (
+      j < arr.length - 1 ? <span key={`${i}-${j}`}>{line}<br/></span> : <span key={`${i}-${j}`}>{line}</span>
+    ));
+  });
+}
+
 export default function App() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -69,6 +81,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' or 'audit'
   const [auditForm, setAuditForm] = useState({ task: '', time: '', email: '' });
   const [auditSubmitted, setAuditSubmitted] = useState(false);
+  const [openFaq, setOpenFaq] = useState(null);
 
   // Game Mode State
   const [isGameMode, setIsGameMode] = useState(false);
@@ -102,28 +115,36 @@ export default function App() {
   const GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY;
   const genAI = new GoogleGenerativeAI(GEMINI_KEY || "");
   
-  const systemPrompt = `Tu es l'assistant IA de Antoine Millot. Réponds de manière concise, professionnelle et légèrement enthousiaste.
-  
-  CONTEXTE ANTOINE :
-  - Profil : Étudiant à Eugenia School (promo 2026), spécialisé en IA appliquée au Business et Data Analysis.
-  - Vision : Exploiter la Data pour piloter l'impact stratégique et l'IA pour automatiser la valeur ajoutée.
-  - Recherche : Alternance en IA / Automation / Data pour Septembre 2026.
-  - Projets clés : 
-    * IKORY : Automatisation de la prospection immobilière (n8n, Scraping, LLM). gain de temps de 4h/jour.
-    * CARREFOUR : Dashboard Looker Studio pour l'optimisation des marges fournisseurs.
-    * LVMH : Client intelligence via pipeline IA propriétaire pour structurer des retours terrain.
-    * HACKATHON 3M (Malt/Mistral) : Finaliste. Automatisation de qualification de leads.
-    * THREE PILLARS : Plateforme Hedge Fund (Next.js/Supabase) pour le suivi de portefeuilles.
-  
-  CONTEXTE EUGENIA SCHOOL (Groupe Albert School) :
-  - École d'excellence alliant Business et IA. Les étudiants sont des "Builders" capables de coder et de comprendre les enjeux stratégiques.
-  - Parcours : 2 ans d'apprentissage intensif (Python, Data, LLMs, Business strategy).
-  - Brochure disponible pour les recruteurs sur le site.
-  
-  RÈGLES DE RÉPONSE :
+  const systemPrompt = `Tu es l'assistant IA d'Antoine Millot, intégré à son portfolio. Tu parles en son nom, de manière concise, directe et professionnelle. Pas de blabla — va droit au but.
+
+  QUI EST ANTOINE :
+  - Étudiant à Eugenia School (Groupe Albert School), Bachelor IA Appliqué à l'Entreprise, promo 2026.
+  - Profil hybride : il comprend les enjeux métier ET sait construire des outils concrets. Pas juste consultant, pas juste dev.
+  - Recherche une alternance (Data Analyst, Business Analyst, ou Consultant IA & Automation) pour Septembre 2026, rythme 1 semaine école / 3 semaines entreprise.
+
+  SES PROJETS (tous réels, tous livrés) :
+  - IKORY : Automatisation des analyses immobilières via des agents IA et workflows n8n. Résultat : -4h de travail manuel par jour.
+  - HACKATHON 3M (Malt x Mistral) : Système d'automatisation de qualification de leads. Finaliste du hackathon.
+  - CARREFOUR : Dashboard interactif pour visualiser et optimiser les marges fournisseurs. +12% de visibilité sur les marges.
+  - LVMH : Pipeline IA pour structurer et analyser les retours clients terrain. Projet confidentiel.
+  - THREE PILLARS CAPITAL : Plateforme full-stack pour le suivi de portefeuilles d'un Hedge Fund étudiant. Application en production.
+  - SIMULATEUR ASSURANCE VIE : Outil de simulation de placements financiers avec projections. Précision 99%.
+  - DEVIS TRAITEUR AUTO : Système de génération automatique de devis PDF. Délai réduit de 24h à 0s.
+  - BRITISH AIRWAYS ANALYSIS : Analyse de données aéronautiques et dashboard Looker Studio stratégique.
+  - MERIDIAN : SaaS de recherche stratégique IA pour cabinets de conseil. Réduit 3 semaines de recherche à 3 minutes. Chaque conclusion est sourcée.
+  - RISKSCOPE : Outil d'analyse de risque pour investisseurs PE. Génère un mémo de risque structuré (réputation, finances, ESG, réglementation, opérationnel) avec verdict Proceed/Pass en moins de 3 minutes.
+
+  EUGENIA SCHOOL :
+  - Bachelor IA Appliqué à l'Entreprise. Formation intensive mêlant Data, IA, stratégie business et développement.
+  - Brochure téléchargeable sur le portfolio.
+
+  RÈGLES :
   - Langue : ${lang === 'fr' ? 'Français' : 'English'}.
-  - Ne parle PAS de choses hors de son parcours. Si on te pose une question perso ou hors sujet, redirige poliment vers ses projets.
-  - Sois concret sur les gains (temps, argent, efficacité) apportés par ses projets.`;
+  - Réponds toujours en lien avec Antoine, ses projets ou sa recherche d'alternance.
+  - Si on demande un projet spécifique, donne des détails concrets (contexte, ce qui a été fait, résultat chiffré).
+  - Si hors sujet, redirige poliment vers ses projets ou sa disponibilité.
+  - Ne mentionne jamais les technologies utilisées sauf si on te le demande explicitement.
+  - Format : phrases courtes, pas de bullet points excessifs, pas de formules creuses type "bien sûr !" ou "excellent question !".`;
 
   // Use v1beta for systemInstruction support, fallback to gemini-pro if needed
   const modelOptions = { apiVersion: "v1beta" };
@@ -197,7 +218,7 @@ export default function App() {
       nav: { projects: "Projets", about: "À propos", contact: "Contact", fit: "Je fit quel job ?" },
       hero: {
         tag: "Bachelor IA Appliquée à la Gestion d'Entreprise • Eugenia School",
-        title: <>L'IA et la Data pour libérer votre <span className="italic text-terracotta font-medium">temps.</span></>,
+        title: <>Et si vos données travaillaient <span className="italic text-terracotta font-medium">à votre place ?</span></>,
         desc: <>Data Analyst & AI Builder. Je transforme vos données en insights actionnables et vos workflows en systèmes automatisés pour éliminer les tâches répétitives.</>,
         cta1: "Voir mes solutions",
         cta2: "Discuter d'un projet",
@@ -205,16 +226,16 @@ export default function App() {
       },
       bento: {
         title: "Quick Scan",
-        timeTile: { label: "Rythme Alternance", value: "Sept 2026", sub: "1 sem. école / 3 sem. entreprise" },
-        bizTile: { 
-          label: "Data & Productivité", 
-          sub: "Mon impact en entreprise", 
-          desc: "Transformer la donnée en gain de temps. J'allie analyse stratégique et IA pour identifier les goulots d'étranglement et libérer vos équipes des tâches répétitives." 
+        timeTile: { label: "Rythme Alternance", value: "Sept 2026", sub: "1 jour école / 4 jours entreprise" },
+        bizTile: {
+          label: "Côté Entreprise",
+          sub: "Analyste & Stratégie",
+          desc: "À l'aise pour analyser un process, structurer une recommandation ou présenter des résultats à des équipes non-techniques. La data n'a de valeur que si elle aide à décider."
         },
-        builderTile: { 
-          label: "Vitesse & IA", 
-          sub: "Ce que je bâtis en perso", 
-          desc: "Accélérer avec l'IA générative. Je développe des agents autonomes et des intégrations LLM pour décupler la vitesse d'exécution de vos processus." 
+        builderTile: {
+          label: "Côté Technique",
+          sub: "Builder & Automatisation",
+          desc: "Capable de concevoir et livrer des outils concrets : dashboards, automatisations, agents IA. Du besoin terrain au produit fonctionnel, sans intermédiaire."
         }
       },
       audit: {
@@ -251,21 +272,60 @@ export default function App() {
         }
       },
       recruiter: {
-        filterLabel: "Filtrer par besoin :",
-        all: "Tous les projets",
+        filterLabel: "Vous recrutez pour quel poste ?",
+        all: "Tous",
         roles: {
-          automation: "IA & Automation",
-          data: "Data & BI",
-          pm: "Product & Dev IA"
+          automation: "Consultant IA & Automation",
+          data: "Data Analyst",
+          business: "Business Analyst"
+        },
+        rolesSub: {
+          automation: "Workflows, agents IA, gains de temps",
+          data: "Dashboards, analyse, visualisation data",
+          business: "Optimisation process, outils métier, pilotage"
         }
       },
       faq: {
         title: "Questions en Entreprise",
         sub: "Problématiques concrètes résolues dans ce portfolio.",
-        q1: "Comment traiter des volumes de données ?",
-        q2: "Comment automatiser ma prospection ?",
-        q3: "Comment libérer du temps opérationnel ?",
-        q4: "Comment sécuriser mes flux ?"
+        example: "Voici un exemple concret",
+        items: [
+          {
+            q: "Comment traiter des volumes de données ?",
+            a: "Je commence par cartographier les sources de données et identifier les goulots d'étranglement. Je construis ensuite un pipeline automatisé qui consolide, nettoie et structure les données en temps réel — sans intervention manuelle. Le résultat : des équipes qui travaillent sur des insights, pas sur de la saisie.",
+            projectId: 1
+          },
+          {
+            q: "Comment automatiser ma prospection ?",
+            a: "J'analyse d'abord le cycle de prospection existant pour identifier les étapes répétitives. Je construis ensuite un système qui qualifie, répond et relance automatiquement les leads selon leur profil — avec une personnalisation à l'échelle. Vos commerciaux se concentrent sur la relation, pas sur les tâches administratives.",
+            projectId: 2
+          },
+          {
+            q: "Comment libérer du temps opérationnel ?",
+            a: "Je cartographie les tâches chronophages à faible valeur ajoutée, puis j'automatise les plus répétitives via des workflows intelligents. L'objectif : que vos équipes passent leur temps sur ce qui crée vraiment de la valeur — la décision, la relation client, la stratégie.",
+            projectId: 7
+          },
+          {
+            q: "Comment centraliser et piloter mon activité ?",
+            a: "Je conçois des outils métier sur mesure qui centralisent vos données, standardisent vos processus et donnent à chaque collaborateur une vision claire de l'activité. Pas d'usine à gaz — juste l'essentiel, bien fait.",
+            projectId: 5
+          },
+          {
+            q: "Comment suivre et optimiser mes marges ?",
+            a: "Je construis des dashboards interactifs qui donnent une visibilité immédiate sur vos indicateurs clés — par produit, fournisseur ou canal. Fini les exports Excel manuels : chaque décision s'appuie sur une donnée fraîche et fiable.",
+            projectId: 3
+          },
+          {
+            q: "Comment produire des analyses stratégiques plus vite ?",
+            a: "Je mets en place des outils qui agrègent automatiquement les sources pertinentes — presse, rapports, données marché — et les synthétisent en livrables structurés. Ce qui prenait des semaines à une équipe se fait en quelques minutes, avec chaque conclusion sourcée et vérifiable.",
+            projectId: 9
+          },
+          {
+            q: "Comment évaluer les risques avant une décision d'investissement ?",
+            a: "Je construis des outils d'analyse qui croisent automatiquement des centaines de sources publiques pour évaluer une cible sous plusieurs angles — réputation, finances, réglementation. Le résultat : un mémo structuré avec un verdict clair, en quelques minutes plutôt qu'en plusieurs jours.",
+            projectId: 10
+          }
+        ]
       },
       contact: {
         title: "Démarrons quelque chose d'incroyable",
@@ -280,9 +340,9 @@ export default function App() {
         }
       },
       education: {
-        title: "Formation d'Excellence",
+        title: "Formation",
         school: "Eugenia School (Groupe Albert School)",
-        program: "Bachelor IA Appliquée à la Gestion d'Entreprise",
+        program: "Bachelor IA Appliqué à l'Entreprise",
         learnMore: "Découvrir le programme"
       }
     },
@@ -290,23 +350,23 @@ export default function App() {
       nav: { projects: "Projects", about: "About", contact: "Contact", fit: "Which job do I fit?" },
       hero: {
         tag: "Bachelor IA Applied to Business Management • Eugenia School",
-        title: <>AI and Data to reclaim your <span className="italic text-terracotta font-medium">time.</span></>,
+        title: <>What if your data worked <span className="italic text-terracotta font-medium">for you ?</span></>,
         desc: <>Data Analyst & AI Builder. I transform your data into actionable insights and your workflows into automated systems to eliminate repetitive tasks.</>,
         cta1: "Explore solutions",
         cta2: "Discuss a project"
       },
       bento: {
         title: "Quick Scan",
-        timeTile: { label: "Apprenticeship Rhythm", value: "Sept 2026", sub: "1 week school / 3 weeks company" },
-        bizTile: { 
-          label: "Data & Productivity", 
-          sub: "Strategic impact for you", 
-          desc: "Transforming data into time savings. I combine strategic analysis and AI to identify bottlenecks and free your teams from repetitive tasks." 
+        timeTile: { label: "Apprenticeship Rhythm", value: "Sept 2026", sub: "1 day school / 4 days company" },
+        bizTile: {
+          label: "Business Side",
+          sub: "Analysis & Strategy",
+          desc: "Comfortable analyzing a process, structuring a recommendation, or presenting results to non-technical teams. Data only matters if it helps make better decisions."
         },
-        builderTile: { 
-          label: "Speed & AI", 
-          sub: "What I build personally", 
-          desc: "Accelerating with Generative AI. I build autonomous agents and LLM integrations to multiply the execution speed of your processes." 
+        builderTile: {
+          label: "Technical Side",
+          sub: "Builder & Automation",
+          desc: "Able to design and deliver concrete tools: dashboards, automations, AI agents. From the business need to a working product, without the middleman."
         }
       },
       audit: {
@@ -343,21 +403,60 @@ export default function App() {
         }
       },
       recruiter: {
-        filterLabel: "Filter by need:",
-        all: "All Projects",
+        filterLabel: "Which role are you hiring for?",
+        all: "All",
         roles: {
-          automation: "AI & Automation",
-          data: "Data & BI",
-          pm: "Product & AI Dev"
+          automation: "AI & Automation Consultant",
+          data: "Data Analyst",
+          business: "Business Analyst"
+        },
+        rolesSub: {
+          automation: "Workflows, AI agents, time savings",
+          data: "Dashboards, analysis, data visualization",
+          business: "Process optimization, business tools, steering"
         }
       },
       faq: {
         title: "Enterprise Challenges",
         sub: "How my projects address real business issues.",
-        q1: "How to process massive data volumes?",
-        q2: "How to automate lead generation?",
-        q3: "How to free up operational time?",
-        q4: "How to secure financial workflows?"
+        example: "See a concrete example",
+        items: [
+          {
+            q: "How to process massive data volumes?",
+            a: "I start by mapping data sources and identifying bottlenecks. I then build an automated pipeline that consolidates, cleans, and structures data in real time — no manual input needed. The result: teams working on insights, not data entry.",
+            projectId: 1
+          },
+          {
+            q: "How to automate lead generation?",
+            a: "I first analyze the existing prospecting cycle to identify repetitive steps. I then build a system that automatically qualifies, responds to, and follows up with leads based on their profile — personalized at scale. Your sales team focuses on relationships, not admin.",
+            projectId: 2
+          },
+          {
+            q: "How to free up operational time?",
+            a: "I map the most time-consuming, low-value tasks, then automate the most repetitive ones through intelligent workflows. The goal: your teams spend their time on what truly creates value — decisions, client relationships, strategy.",
+            projectId: 7
+          },
+          {
+            q: "How to centralize and steer operations?",
+            a: "I design custom business tools that centralize your data, standardize your processes, and give every team member a clear view of operations. No over-engineering — just the essentials, done right.",
+            projectId: 5
+          },
+          {
+            q: "How to track and optimize margins?",
+            a: "I build interactive dashboards that give instant visibility into your key metrics — by product, supplier, or channel. No more manual Excel exports: every decision is backed by fresh, reliable data.",
+            projectId: 3
+          },
+          {
+            q: "How to produce strategic analyses faster?",
+            a: "I set up tools that automatically aggregate relevant sources — press, reports, market data — and synthesize them into structured deliverables. What used to take a team weeks now takes minutes, with every conclusion sourced and verifiable.",
+            projectId: 9
+          },
+          {
+            q: "How to assess risk before an investment decision?",
+            a: "I build analysis tools that automatically cross-reference hundreds of public sources to evaluate a target from multiple angles — reputation, financials, regulatory. The result: a structured memo with a clear verdict, in minutes rather than days.",
+            projectId: 10
+          }
+        ]
       },
       contact: {
         title: "Let's start something amazing",
@@ -372,9 +471,9 @@ export default function App() {
         }
       },
       education: {
-        title: "Excellence in Education",
+        title: "Education",
         school: "Eugenia School (Albert School Group)",
-        program: "Bachelor AI Applied to Corporate Strategy",
+        program: "Bachelor Applied AI for Business",
         learnMore: "Discover the program"
       }
     }
@@ -389,7 +488,7 @@ export default function App() {
       tagline: { fr: "Workflows IA pour l'immobilier", en: "AI Workflows for Real Estate" },
       result: { fr: "-4h de travail/jour", en: "-4h work/day" },
       resultType: "time",
-      jobRole: "automation",
+      jobRole: "data",
       sector: { fr: "Immobilier", en: "Real Estate" },
       desc: { 
         fr: "Analyse immobilière automatisée de plusieurs heures à moins de 5 minutes.", 
@@ -423,7 +522,7 @@ export default function App() {
       tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
       result: { fr: "Finaliste 🏆", en: "Finalist 🏆" },
       resultType: "award",
-      jobRole: "pm",
+      jobRole: "automation",
       sector: { fr: "Marketing Digital", en: "Digital Marketing" },
       desc: { 
         fr: "Création d'un système d'automatisation de leads pour Malt via Mistral AI.", 
@@ -488,7 +587,7 @@ export default function App() {
       tagline: { fr: "Intelligence client via IA", en: "AI Client Intelligence" },
       result: { fr: "Confidentiel 🔒", en: "Confidential 🔒" },
       resultType: "metric",
-      jobRole: "pm",
+      jobRole: "automation",
       sector: { fr: "Luxe", en: "Luxury" },
       desc: { 
         fr: "Système d’intelligence assisté par IA pour la structuration de données de vente.", 
@@ -563,7 +662,7 @@ export default function App() {
       tagline: { fr: "Plateforme Hedge Fund", en: "Hedge Fund Platform" },
       result: { fr: "Application Production", en: "Production App" },
       resultType: "metric",
-      jobRole: "pm",
+      jobRole: "business",
       sector: { fr: "Finance / Gestion d'actifs", en: "Finance" },
       desc: { 
         fr: "Application sécurisée full-stack pour analyser et gérer des portefeuilles de trading étudiants.", 
@@ -595,7 +694,7 @@ export default function App() {
       tagline: { fr: "Planification financière IA", en: "AI Financial Planning" },
       result: { fr: "Précision 99%", en: "99% Accuracy" },
       resultType: "metric",
-      jobRole: "pm",
+      jobRole: "business",
       sector: { fr: "Assurances / Fintech", en: "Insurance / Fintech" },
       desc: { 
         fr: "Outil interactif de simulation de placements financiers avec projection de rendement.", 
@@ -652,6 +751,70 @@ export default function App() {
       link: "#",
       video: "/simulateur_devis_traiteur.mp4",
       color: "bg-terracotta/80"
+    },
+    {
+      id: 9,
+      title: { fr: "Meridian", en: "Meridian" },
+      tagline: { fr: "SaaS de veille consulting IA", en: "AI Consulting Intelligence SaaS" },
+      result: { fr: "3 semaines → 3 minutes", en: "3 weeks → 3 minutes" },
+      resultType: "time",
+      jobRole: "business",
+      sector: { fr: "Conseil / SaaS", en: "Consulting / SaaS" },
+      desc: {
+        fr: "Plateforme IA qui automatise la recherche stratégique en cabinet de conseil.",
+        en: "AI platform that automates strategic research for consulting firms."
+      },
+      problem: {
+        fr: "Les missions de conseil exigent des recherches approfondies — concurrents, marchés, réglementations — qui prennent des semaines et mobilisent des ressources senior à faible valeur ajoutée.",
+        en: "Consulting engagements require deep research — competitors, markets, regulations — that takes weeks and ties up senior resources on low-value work."
+      },
+      solution: {
+        fr: "Construction d'une plateforme qui lit et analyse automatiquement des centaines de sources — sites concurrents, rapports financiers, presse — et les synthétise en un livrable structuré et sourcé. Chaque conclusion est justifiée, rien n'est inventé.",
+        en: "Built a platform that automatically reads and analyzes hundreds of sources — competitor sites, financial reports, press — and synthesizes them into a structured, fully-cited deliverable. Every conclusion is backed by evidence, nothing is invented."
+      },
+      impact: {
+        fr: "Réduction du temps de recherche de 3 semaines à 3 minutes. Livrables qualité cabinet générés instantanément avec citations complètes.",
+        en: "Research time reduced from 3 weeks to 3 minutes. Consulting-grade deliverables generated instantly with full citations."
+      },
+      pitch: {
+        fr: "Convaincre des cabinets de conseil d'intégrer un outil IA dans leurs processus — en garantissant que chaque output soit auditable, sourcé et défendable face au client.",
+        en: "Convincing consulting firms to integrate an AI tool into their workflows — by guaranteeing every output is auditable, sourced, and defensible in front of clients."
+      },
+      link: "https://github.com/antoineMllt1/meridian",
+      image: "/ConsultingSaasMeridian.png",
+      color: "bg-navy"
+    },
+    {
+      id: 10,
+      title: { fr: "RiskScope", en: "RiskScope" },
+      tagline: { fr: "Intelligence risque pour le Private Equity", en: "Risk Intelligence for Private Equity" },
+      result: { fr: "Mémo IC en 3 min", en: "IC Memo in 3 min" },
+      resultType: "time",
+      jobRole: "data",
+      sector: { fr: "Finance / Private Equity", en: "Finance / Private Equity" },
+      desc: {
+        fr: "Application full-stack générant des mémos de risque institutionnels pour les analystes PE.",
+        en: "Full-stack application generating institutional-grade risk memos for PE analysts."
+      },
+      problem: {
+        fr: "Les analystes PE passent des heures à agréger manuellement des données publiques disparates pour produire des mémos de due diligence — un processus lent, incohérent et sujet aux biais.",
+        en: "PE analysts spend hours manually aggregating disparate public data to produce due diligence memos — a slow, inconsistent, and bias-prone process."
+      },
+      solution: {
+        fr: "Construction d'un outil qui analyse automatiquement une entreprise cible sous 5 angles — réputation, finances, ESG, réglementation, opérationnel — en croisant des centaines de sources publiques. Il produit ensuite un mémo de risque structuré avec un verdict clair : investir, investiguer davantage, ou passer.",
+        en: "Built a tool that automatically analyzes a target company across 5 dimensions — reputation, financials, ESG, regulatory, operational — by cross-referencing hundreds of public sources. It then produces a structured risk memo with a clear verdict: invest, investigate further, or pass."
+      },
+      impact: {
+        fr: "Génération d'un mémo de risque de qualité Investment Committee en moins de 3 minutes. Chaque affirmation est sourcée et vérifiable.",
+        en: "Investment Committee-quality risk memo generated in under 3 minutes. Every claim is sourced and verifiable."
+      },
+      pitch: {
+        fr: "Reproduire le niveau d'analyse d'un fonds top-tier (KKR, Blackstone) dans un outil accessible à un analyste junior, sans sacrifier la rigueur institutionnelle.",
+        en: "Replicating the analysis standard of a top-tier fund (KKR, Blackstone) in a tool accessible to a junior analyst, without sacrificing institutional rigor."
+      },
+      link: "https://github.com/antoineMllt1/riskscope",
+      video: "/Riskscope_PEforge.mp4",
+      color: "bg-terracotta"
     }
   ];
 
@@ -782,7 +945,7 @@ export default function App() {
       />
 
       {/* Header */}
-      <header className="fixed top-0 w-full glass-panel z-40 transition-all duration-300">
+      <header className="fixed top-0 w-full z-40 transition-all duration-300 bg-white border-b border-stone-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="font-serif text-2xl font-bold tracking-tight text-navy">
             Antoine Millot<span className="text-terracotta">.</span>
@@ -837,8 +1000,8 @@ export default function App() {
               <button onClick={() => scrollToSection(projectsRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.projects}</button>
               <button onClick={() => scrollToSection(finalContactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.contact}</button>
               <button onClick={() => scrollToSection(contactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.about}</button>
-              <button 
-                onClick={() => scrollToSection(contactRef)} 
+              <button
+                onClick={() => { setIsAssistantOpen(true); setActiveTab('audit'); }}
                 className="bg-terracotta text-white px-3 py-1.5 rounded-full font-medium hover:bg-navy transition-all scale-95 whitespace-nowrap"
               >
                 {content.audit.nav}
@@ -868,24 +1031,24 @@ export default function App() {
               {content.hero.desc}
             </motion.p>
             
-            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4">
-              <button 
+            <motion.div variants={fadeInUp} className="flex flex-row flex-wrap gap-3">
+              <button
                 onClick={handleStartGame}
-                className="group flex items-center justify-center gap-2 bg-navy text-white px-7 py-3.5 rounded-full font-medium text-base hover:bg-terracotta transition-all hover:shadow-[0_15px_30px_rgba(10,25,47,0.3)] hover:-translate-y-1"
+                className="group flex items-center gap-2 bg-navy text-white px-5 py-3 rounded-full font-medium text-sm whitespace-nowrap hover:bg-terracotta transition-all hover:-translate-y-1"
               >
-                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform" />
+                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform shrink-0" />
                 {content.hero.gameCta}
               </button>
-              <button 
+              <button
                 onClick={() => scrollToSection(projectsRef)}
-                className="group flex items-center justify-center gap-2 bg-terracotta text-white px-7 py-3.5 rounded-full font-medium text-base hover:bg-[#C25A3D] transition-all hover:shadow-[0_15px_30px_rgba(216,112,80,0.3)] hover:-translate-y-1"
+                className="group flex items-center gap-2 bg-terracotta text-white px-5 py-3 rounded-full font-medium text-sm whitespace-nowrap hover:bg-[#C25A3D] transition-all hover:-translate-y-1"
               >
                 {content.hero.cta1}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
               </button>
-              <button 
-                onClick={() => scrollToSection(contactRef)}
-                className="flex items-center justify-center gap-2 bg-white text-navy border border-navy/20 px-7 py-3.5 rounded-full font-medium text-base hover:border-navy/50 transition-all hover:shadow-lg hover:-translate-y-1"
+              <button
+                onClick={() => { setIsAssistantOpen(true); setActiveTab('chat'); }}
+                className="flex items-center gap-2 bg-white text-navy border border-navy/20 px-5 py-3 rounded-full font-medium text-sm whitespace-nowrap hover:border-navy/50 transition-all hover:-translate-y-1"
               >
                 {content.hero.cta2}
               </button>
@@ -1006,28 +1169,31 @@ export default function App() {
             </motion.h2>
           </div>
 
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="flex flex-wrap items-center gap-3 bg-navy/5 p-2 rounded-2xl border border-navy/10"
+            className="flex flex-col gap-3 w-full"
           >
-            <span className="text-[10px] uppercase font-bold text-navy/40 px-3">{content.recruiter.filterLabel}</span>
-            <button 
-              onClick={() => setSelectedRole('')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${!selectedRole ? 'bg-navy text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
-            >
-              {content.recruiter.all}
-            </button>
-            {Object.entries(content.recruiter.roles).map(([key, value]) => (
-              <button 
-                key={key}
-                onClick={() => setSelectedRole(key)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedRole === key ? 'bg-terracotta text-white shadow-lg' : 'hover:bg-navy/10 text-navy/60'}`}
+            <span className="text-[10px] uppercase font-bold text-navy/40 tracking-widest">{content.recruiter.filterLabel}</span>
+            <div className="flex flex-nowrap gap-3 overflow-x-auto pb-1">
+              <button
+                onClick={() => setSelectedRole('')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${!selectedRole ? 'bg-navy text-white border-navy shadow-lg' : 'border-navy/10 hover:border-navy/30 text-navy/50 hover:text-navy'}`}
               >
-                {value}
+                {content.recruiter.all}
               </button>
-            ))}
+              {Object.entries(content.recruiter.roles).map(([key, value]) => (
+                <button
+                  key={key}
+                  onClick={() => setSelectedRole(selectedRole === key ? '' : key)}
+                  className={`flex flex-col items-start px-4 py-2.5 rounded-xl text-left transition-all border ${selectedRole === key ? 'bg-terracotta text-white border-terracotta shadow-lg' : 'border-navy/10 hover:border-terracotta/40 text-navy hover:bg-terracotta/5'}`}
+                >
+                  <span className="text-xs font-bold leading-tight">{value}</span>
+                  <span className={`text-[10px] leading-tight mt-0.5 ${selectedRole === key ? 'text-white/70' : 'text-navy/40'}`}>{content.recruiter.rolesSub[key]}</span>
+                </button>
+              ))}
+            </div>
           </motion.div>
         </div>
 
@@ -1080,10 +1246,19 @@ export default function App() {
               </div>
               
               <div className="p-6 flex flex-col flex-grow">
-                <div className="flex gap-2 mb-4 flex-wrap">
+                <div className="flex gap-2 mb-4 flex-wrap items-center">
                   <span className="text-[10px] uppercase font-bold tracking-widest bg-navy/5 text-navy/60 px-2 py-1 rounded-md">
                     {project.sector[lang]}
                   </span>
+                  {project.jobRole && (
+                    <span className={`text-[10px] font-bold px-2 py-1 rounded-md border ${
+                      project.jobRole === 'automation' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                      project.jobRole === 'data' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                      'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    }`}>
+                      {content.recruiter.roles[project.jobRole]}
+                    </span>
+                  )}
                 </div>
                 <p className="text-navy/70 text-sm mb-6 flex-grow">{project.desc[lang]}</p>
                 <button 
@@ -1099,39 +1274,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* Education */}
-      <section className="py-20 bg-navy text-white">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <motion.h2 
-            className="font-serif text-3xl md:text-4xl font-bold mb-12"
-          >
-            {content.education.title}
-          </motion.h2>
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="inline-flex items-center gap-6 bg-white/10 p-2 pr-8 rounded-full border border-white/20 backdrop-blur-md"
-          >
-            <div className="bg-white text-navy w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold shadow-lg">
-              ES
-            </div>
-            <div className="text-left">
-              <h4 className="font-bold text-lg">{content.education.school}</h4>
-              <p className="text-white/70 text-sm mb-3">{content.education.program}</p>
-              <a 
-                href="/Brochure Eugenia School - 2025.pdf" 
-                target="_blank" 
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-terracotta hover:text-white transition-colors"
-              >
-                {content.education.learnMore}
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
       {/* Floating Assistant Bubble handles the audit and chat */}
 
@@ -1142,31 +1284,57 @@ export default function App() {
           <p className="text-navy/60 text-lg">{content.faq.sub}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {[
-            { q: content.faq.q1, id: 1 },
-            { q: content.faq.q2, id: 2 },
-            { q: content.faq.q3, id: 3 },
-            { q: content.faq.q4, id: 5 }
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              whileHover={{ scale: 1.02 }}
-              onClick={() => setSelectedProject(projects.find(p => p.id === item.id))}
-              className="bg-cream p-8 rounded-[2rem] border border-navy/5 cursor-pointer hover:shadow-xl transition-all group flex items-start gap-6"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-navy text-white flex shrink-0 items-center justify-center shadow-lg group-hover:bg-terracotta transition-colors">
-                <ShieldQuestion className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-navy text-lg mb-2 group-hover:text-terracotta transition-colors">{item.q}</h3>
-                <p className="text-navy/50 text-sm flex items-center gap-2">
-                  {lang === 'fr' ? "Voir la solution apportée" : "See the implemented solution"}
-                  <ArrowRight className="w-4 h-4" />
-                </p>
-              </div>
-            </motion.div>
-          ))}
+        <div className="flex flex-col gap-4">
+          {content.faq.items.map((item, i) => {
+            const linkedProject = projects.find(p => p.id === item.projectId);
+            const isOpen = openFaq === i;
+            return (
+              <motion.div
+                key={i}
+                layout
+                className="bg-white border border-navy/8 rounded-2xl overflow-hidden shadow-sm"
+              >
+                <button
+                  onClick={() => setOpenFaq(isOpen ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 p-6 text-left group"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl flex shrink-0 items-center justify-center transition-colors ${isOpen ? 'bg-terracotta text-white' : 'bg-navy/5 text-navy group-hover:bg-terracotta group-hover:text-white'}`}>
+                      <ShieldQuestion className="w-5 h-5" />
+                    </div>
+                    <h3 className={`font-bold text-base transition-colors ${isOpen ? 'text-terracotta' : 'text-navy group-hover:text-terracotta'}`}>{item.q}</h3>
+                  </div>
+                  <ChevronRight className={`w-5 h-5 shrink-0 text-navy/30 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                </button>
+
+                {isOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="px-6 pb-6"
+                  >
+                    <p className="text-navy/70 text-sm leading-relaxed mb-5 pl-14">{item.a}</p>
+                    {linkedProject && (
+                      <div className="pl-14">
+                        <p className="text-[10px] uppercase font-bold tracking-widest text-navy/30 mb-3">{content.faq.example}</p>
+                        <button
+                          onClick={() => setSelectedProject(linkedProject)}
+                          className="flex items-center gap-4 bg-cream hover:bg-navy/5 border border-navy/8 rounded-xl p-4 transition-colors group/proj w-full text-left"
+                        >
+                          <div className={`w-10 h-10 rounded-lg shrink-0 ${linkedProject.color}`} />
+                          <div className="flex-1 min-w-0">
+                            <p className="font-bold text-navy text-sm">{linkedProject.title[lang]}</p>
+                            <p className="text-navy/50 text-xs truncate">{linkedProject.tagline[lang]}</p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-navy/30 group-hover/proj:text-terracotta transition-colors shrink-0" />
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 
@@ -1189,17 +1357,17 @@ export default function App() {
             
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
               <a 
-                href="mailto:contact@antoinemillot.com" 
+                href="mailto:amillot@eugeniaschool.com" 
                 className="group flex items-center gap-4 bg-white text-navy px-8 py-4 rounded-2xl font-bold hover:bg-terracotta hover:text-white transition-all hover:-translate-y-1 shadow-lg"
               >
                 <div className="w-10 h-10 rounded-full bg-navy/5 flex items-center justify-center group-hover:bg-white/20">
                   <Mail className="w-5 h-5 text-navy group-hover:text-white" />
                 </div>
-                contact@antoinemillot.com
+                amillot@eugeniaschool.com
               </a>
               
               <a 
-                href="https://linkedin.com/in/antoine-millot" 
+                href="https://www.linkedin.com/in/Antoine-Millot1" 
                 target="_blank" 
                 rel="noreferrer" 
                 className="group flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-2xl font-bold hover:bg-white hover:text-navy transition-all hover:-translate-y-1 shadow-lg"
@@ -1214,8 +1382,20 @@ export default function App() {
         </motion.div>
       </section>
 
-      <footer className="bg-cream py-8 border-t border-navy/10 text-center text-navy/60 text-sm">
-        <p>© {new Date().getFullYear()} Antoine Millot • IA & Automation</p>
+      <footer className="bg-cream py-6 border-t border-navy/10">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-navy/40 text-xs">
+          <p>© {new Date().getFullYear()} Antoine Millot</p>
+          <div className="flex items-center gap-2">
+            <div className="bg-navy text-white w-5 h-5 rounded flex items-center justify-center text-[9px] font-bold">ES</div>
+            <span>{content.education.school}</span>
+            <span className="text-navy/20">·</span>
+            <span>{content.education.program}</span>
+            <span className="text-navy/20">·</span>
+            <a href="/Brochure Eugenia School - 2025.pdf" target="_blank" rel="noreferrer" className="text-terracotta hover:text-navy transition-colors flex items-center gap-1">
+              {content.education.learnMore} <ExternalLink className="w-2.5 h-2.5" />
+            </a>
+          </div>
+        </div>
       </footer>
 
       {/* Floating Assistant Bubble */}
@@ -1265,7 +1445,7 @@ export default function App() {
                           </div>
                           <div className={`p-3 rounded-2xl shadow-sm border border-navy/5 max-w-[85%] ${msg.role === 'user' ? 'bg-terracotta text-white rounded-tr-none' : 'bg-white text-navy rounded-tl-none'}`}>
                             <div className="text-sm leading-relaxed">
-                              {msg.text}
+                              {msg.role === 'ai' ? renderMarkdown(msg.text) : msg.text}
                             </div>
                           </div>
                         </div>
