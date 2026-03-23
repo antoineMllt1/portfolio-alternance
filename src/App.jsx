@@ -359,7 +359,7 @@ export default function App() {
         chat: {
           title: "Assistant IA - Antoine",
           status: "En ligne",
-          welcome: <>Bonjour ! 👋 Je suis l'assistant virtuel d'Antoine.<br/><br/>Antoine est actuellement à la recherche d'une <strong>alternance stimulante pour Septembre 2026</strong>. Si vous avez des enjeux d'automatisation, d'optimisation de workflows ou d'intégration d'IA dans vos processus métier, c'est exactement son domaine d'expertise !<br/><br/>Comment puis-je vous aider aujourd'hui ?</>,
+          welcome: <>Bonjour ! 👋 Je suis l'assistant virtuel d'Antoine.<br/><br/>Antoine recherche une <strong>alternance pour Septembre 2026</strong> — Data Analyst, Business Analyst ou Consultant IA & Automation. Profil hybride : il comprend les enjeux métier et sait construire des outils concrets.<br/><br/>Comment puis-je vous aider ?</>,
           suggestions: ['Voir son CV complet', 'Réserver un appel (15 min)', 'Parler d\'un projet']
         }
       },
@@ -490,7 +490,7 @@ export default function App() {
         chat: {
           title: "AI Assistant - Antoine",
           status: "Online",
-          welcome: <>Hello! 👋 I'm Antoine's virtual assistant.<br/><br/>Antoine is currently looking for a <strong>challenging apprenticeship starting September 2026</strong>. If you have automation, workflow optimization, or AI integration needs, that's exactly his expertise!<br/><br/>How can I help you today?</>,
+          welcome: <>Hello! 👋 I'm Antoine's virtual assistant.<br/><br/>Antoine is looking for an <strong>apprenticeship starting September 2026</strong> — Data Analyst, Business Analyst or AI & Automation Consultant. Hybrid profile: business understanding and hands-on technical delivery.<br/><br/>How can I help you?</>,
           suggestions: ['View full CV', 'Book a 15-min call', 'Discuss a project']
         }
       },
@@ -1087,7 +1087,7 @@ export default function App() {
           >
             <div className="relative z-10 rounded-[2.5rem] overflow-hidden border-4 border-white shadow-2xl aspect-square max-w-[280px] mx-auto rotate-1 hover:rotate-0 transition-all duration-500">
               <img 
-                src="/photo_antoine.jpeg" 
+                src="/Photo_antoine.jpeg"
                 alt="Antoine Millot" 
                 className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
               />
