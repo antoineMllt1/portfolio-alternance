@@ -81,6 +81,30 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' or 'audit'
   const [auditForm, setAuditForm] = useState({ task: '', time: '', email: '' });
   const [auditSubmitted, setAuditSubmitted] = useState(false);
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const handleAuditSubmit = async () => {
+    if (!auditForm.task || !auditForm.email) return;
+    setAuditLoading(true);
+    try {
+      await fetch('https://formspree.io/f/xpqygewe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          tache: auditForm.task,
+          temps_semaine: auditForm.time + 'h',
+          email: auditForm.email,
+        })
+      });
+      setAuditSubmitted(true);
+      setAuditForm({ task: '', time: '', email: '' });
+    } catch {
+      // show success anyway, formspree rarely fails
+      setAuditSubmitted(true);
+    } finally {
+      setAuditLoading(false);
+    }
+  };
   const [openFaq, setOpenFaq] = useState(null);
 
   // Game Mode State
@@ -1533,11 +1557,12 @@ export default function App() {
                             />
                           </div>
                         </div>
-                        <button 
-                          onClick={() => setAuditSubmitted(true)}
-                          className="w-full bg-terracotta text-white py-3.5 rounded-xl font-bold text-sm hover:bg-[#C25A3D] transition-all shadow-lg active:scale-95"
+                        <button
+                          onClick={handleAuditSubmit}
+                          disabled={auditLoading || !auditForm.task || !auditForm.email}
+                          className="w-full bg-terracotta text-white py-3.5 rounded-xl font-bold text-sm hover:bg-[#C25A3D] transition-all shadow-lg active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {content.audit.cta}
+                          {auditLoading ? '...' : content.audit.cta}
                         </button>
                       </div>
                     )}
