@@ -7,7 +7,12 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:www.rleonardi.com)",
       "WebFetch(domain:www.creativebloq.com)",
-      "mcp__Claude_Preview__preview_start"
+      "mcp__Claude_Preview__preview_start",
+      "WebFetch(domain:bozoimo-production.up.railway.app)",
+      "Bash(gh api:*)",
+      "Bash(python3 -c \"import sys, base64; print\\(base64.b64decode\\(sys.stdin.read\\(\\)\\).decode\\(\\)\\)\")",
+      "Bash(python3 -c \"import sys, base64; content = base64.b64decode\\(sys.stdin.read\\(\\)\\).decode\\(''''utf-8''''\\); sys.stdout.buffer.write\\(content.encode\\(''''utf-8''''\\)\\)\")",
+      "Bash(python3 -c \"import sys, base64; sys.stdout.buffer.write\\(base64.b64decode\\(sys.stdin.read\\(\\)\\)\\)\")"
     ]
   }
 }

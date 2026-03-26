@@ -36,6 +36,38 @@ export const projects = [
   {
     id: 2,
     caseNumber: "002",
+    title: { fr: "Estimia", en: "Estimia" },
+    tagline: { fr: "Estimation immobilière sans biais", en: "Unbiased Real Estate Valuation" },
+    result: { fr: "0 biais décisionnel", en: "0 decisional bias" },
+    resultType: "metric",
+    jobRole: "data",
+    sector: { fr: "Immobilier / PropTech", en: "Real Estate / PropTech" },
+    desc: {
+      fr: "Plateforme full-stack éliminant les biais des agences via un algorithme de valorisation propriétaire et du scraping multi-sources.",
+      en: "Full-stack platform eliminating agency bias via a proprietary valuation algorithm and multi-source scraping."
+    },
+    problem: {
+      fr: "Les agences immobilières estiment les biens avec des biais décisionnels : intérêt personnel, absence de méthode rigoureuse, données comparables insuffisantes. L'acheteur ou le vendeur n'a aucun moyen objectif de valider le prix proposé.",
+      en: "Real estate agencies value properties with decisional bias: self-interest, no rigorous methodology, insufficient comparable data. Buyers and sellers have no objective way to validate a proposed price."
+    },
+    solution: {
+      fr: "Outil de scraping multi-sources (DVF gouvernemental + SeLoger via Puppeteer headless contournant le bot-shield DataDome) couplé à un algorithme statistique pondéré calculant un prix/m² avec score de confiance (1-5 étoiles). Analyse de quartier (transport, sécurité, écoles), carte interactive Leaflet et export PDF.",
+      en: "Multi-source scraping tool (government DVF + SeLoger via headless Puppeteer bypassing DataDome bot-shield) paired with a weighted statistical algorithm computing a price/m² with confidence score (1-5 stars). Neighborhood analysis (transport, safety, schools), interactive Leaflet map, and PDF export."
+    },
+    impact: {
+      fr: "Valorisation objective en quelques secondes contre plusieurs jours pour un expert. Application déployée en production sur Railway. Réduction radicale du biais humain dans l'estimation immobilière.",
+      en: "Objective valuation in seconds vs. days for a human expert. App deployed to production on Railway. Radical reduction of human bias in property pricing."
+    },
+    pitch: {
+      fr: "Remplacer l'intuition d'une agence par un modèle mathématique robuste, tout en rendant l'outil accessible à n'importe quel particulier non-expert.",
+      en: "Replacing agency gut-feeling with a robust mathematical model, while keeping the tool accessible to any non-expert individual."
+    },
+    link: "https://bozoimo-production.up.railway.app/",
+    logos: ["/logo/logo final.png"]
+  },
+  {
+    id: 3,
+    caseNumber: "003",
     title: { fr: "Hackathon 3M", en: "3M Hackathon" },
     tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
     result: { fr: "Finaliste \u{1F3C6}", en: "Finalist \u{1F3C6}" },
@@ -66,8 +98,8 @@ export const projects = [
     logos: ["/logo/malt_logo_3M2.png", "/logo/Mistral-AI-Logo3M3.jpg", "/logo/Make-com-Logo_3M1.jpg"]
   },
   {
-    id: 3,
-    caseNumber: "003",
+    id: 4,
+    caseNumber: "004",
     title: { fr: "Dashboard Carrefour", en: "Carrefour Dashboard" },
     tagline: { fr: "Optimisation de marges", en: "Margin Optimization" },
     result: { fr: "+12% Visibilité", en: "+12% Visibility" },
@@ -99,8 +131,8 @@ export const projects = [
     logos: ["/logo/carrefour_logo.gif"]
   },
   {
-    id: 4,
-    caseNumber: "004",
+    id: 5,
+    caseNumber: "005",
     title: { fr: "Dashboard LVMH", en: "LVMH Dashboard" },
     tagline: { fr: "Intelligence client via IA", en: "AI Client Intelligence" },
     result: { fr: "Confidentiel \u{1F512}", en: "Confidential \u{1F512}" },
@@ -141,8 +173,8 @@ export const projects = [
     logos: ["/logo/lvmh_logo.png"]
   },
   {
-    id: 5,
-    caseNumber: "005",
+    id: 6,
+    caseNumber: "006",
     title: { fr: "Three Pillars Capital", en: "Three Pillars Capital" },
     tagline: { fr: "Plateforme Hedge Fund", en: "Hedge Fund Platform" },
     result: { fr: "Application Production", en: "Production App" },
@@ -173,8 +205,8 @@ export const projects = [
     video: "/simu_hedgefund.mp4"
   },
   {
-    id: 6,
-    caseNumber: "006",
+    id: 7,
+    caseNumber: "007",
     title: { fr: "Simulateur Assurance Vie", en: "Life Insurance Simulator" },
     tagline: { fr: "Planification financière IA", en: "AI Financial Planning" },
     result: { fr: "Précision 99%", en: "99% Accuracy" },
@@ -205,8 +237,8 @@ export const projects = [
     video: "/simu-assurancevie.mp4"
   },
   {
-    id: 7,
-    caseNumber: "007",
+    id: 8,
+    caseNumber: "008",
     title: { fr: "Devis Traiteur Auto", en: "Auto Catering Quote" },
     tagline: { fr: "Automatisation commerciale", en: "Sales Automation" },
     result: { fr: "-95% délai devis", en: "-95% quote time" },
@@ -237,8 +269,8 @@ export const projects = [
     video: "/simulateur_devis_traiteur.mp4"
   },
   {
-    id: 8,
-    caseNumber: "008",
+    id: 9,
+    caseNumber: "009",
     title: { fr: "British Airways Analysis", en: "British Airways Analysis" },
     tagline: { fr: "Showcase Dataviz & Stratégie", en: "Dataviz & Strategy Showcase" },
     result: { fr: "Audit Complet", en: "Full Audit" },
@@ -270,8 +302,8 @@ export const projects = [
     logos: ["/logo/british_airways_logo.svg"]
   },
   {
-    id: 9,
-    caseNumber: "009",
+    id: 10,
+    caseNumber: "010",
     title: { fr: "Meridian", en: "Meridian" },
     tagline: { fr: "SaaS de veille consulting IA", en: "AI Consulting Intelligence SaaS" },
     result: { fr: "3 semaines → 3 minutes", en: "3 weeks → 3 minutes" },
@@ -302,8 +334,8 @@ export const projects = [
     image: "/ConsultingSaasMeridian.png"
   },
   {
-    id: 10,
-    caseNumber: "010",
+    id: 11,
+    caseNumber: "011",
     title: { fr: "RiskScope", en: "RiskScope" },
     tagline: { fr: "Intelligence risque pour le Private Equity", en: "Risk Intelligence for Private Equity" },
     result: { fr: "Mémo IC en 3 min", en: "IC Memo in 3 min" },

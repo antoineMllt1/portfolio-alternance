@@ -542,6 +542,38 @@ export default function App() {
     },
     {
       id: 2,
+      title: { fr: "Estimia", en: "Estimia" },
+      tagline: { fr: "Estimation immobilière sans biais", en: "Unbiased Real Estate Valuation" },
+      result: { fr: "0 biais décisionnel", en: "0 decisional bias" },
+      resultType: "metric",
+      jobRole: "data",
+      sector: { fr: "Immobilier / PropTech", en: "Real Estate / PropTech" },
+      desc: {
+        fr: "Plateforme full-stack éliminant les biais des agences via un algorithme de valorisation propriétaire et du scraping multi-sources.",
+        en: "Full-stack platform eliminating agency bias via a proprietary valuation algorithm and multi-source scraping."
+      },
+      problem: {
+        fr: "Les agences immobilières estiment les biens avec des biais décisionnels : intérêt personnel, absence de méthode rigoureuse, données comparables insuffisantes. L'acheteur ou le vendeur n'a aucun moyen objectif de valider le prix proposé.",
+        en: "Real estate agencies value properties with decisional bias: self-interest, no rigorous methodology, insufficient comparable data. Buyers and sellers have no objective way to validate a proposed price."
+      },
+      solution: {
+        fr: "Outil de scraping multi-sources (DVF gouvernemental + SeLoger via Puppeteer headless contournant le bot-shield DataDome) couplé à un algorithme statistique pondéré calculant un prix/m² avec score de confiance (1-5 étoiles). Analyse de quartier, carte interactive Leaflet et export PDF.",
+        en: "Multi-source scraping tool (government DVF + SeLoger via headless Puppeteer bypassing DataDome bot-shield) paired with a weighted statistical algorithm computing a price/m² with confidence score (1-5 stars). Neighborhood analysis, interactive Leaflet map, and PDF export."
+      },
+      impact: {
+        fr: "Valorisation objective en quelques secondes contre plusieurs jours pour un expert. Application déployée en production sur Railway. Réduction radicale du biais humain dans l'estimation immobilière.",
+        en: "Objective valuation in seconds vs. days for a human expert. App deployed to production on Railway. Radical reduction of human bias in property pricing."
+      },
+      pitch: {
+        fr: "Remplacer l'intuition d'une agence par un modèle mathématique robuste, tout en rendant l'outil accessible à n'importe quel particulier non-expert.",
+        en: "Replacing agency gut-feeling with a robust mathematical model, while keeping the tool accessible to any non-expert individual."
+      },
+      link: "https://bozoimo-production.up.railway.app/",
+      color: "bg-terracotta/90",
+      logos: ["/logo/logo final.png"]
+    },
+    {
+      id: 3,
       title: { fr: "Hackathon 3M", en: "3M Hackathon" },
       tagline: { fr: "Automatisation de leads", en: "Lead Automation" },
       result: { fr: "Finaliste 🏆", en: "Finalist 🏆" },
