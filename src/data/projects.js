@@ -43,26 +43,27 @@ export const projects = [
     jobRole: "data",
     sector: { fr: "Immobilier / PropTech", en: "Real Estate / PropTech" },
     desc: {
-      fr: "Plateforme full-stack éliminant les biais des agences via un algorithme de valorisation propriétaire et du scraping multi-sources.",
-      en: "Full-stack platform eliminating agency bias via a proprietary valuation algorithm and multi-source scraping."
+      fr: "Plateforme qui aide à estimer un bien immobilier de façon plus juste à partir de plusieurs sources.",
+      en: "Platform that helps estimate property value more fairly by combining multiple sources."
     },
     problem: {
-      fr: "Les agences immobilières estiment les biens avec des biais décisionnels : intérêt personnel, absence de méthode rigoureuse, données comparables insuffisantes. L'acheteur ou le vendeur n'a aucun moyen objectif de valider le prix proposé.",
-      en: "Real estate agencies value properties with decisional bias: self-interest, no rigorous methodology, insufficient comparable data. Buyers and sellers have no objective way to validate a proposed price."
+      fr: "Le prix d'un bien peut beaucoup varier d'une agence à l'autre. Entre le manque de méthode claire et des comparaisons parfois incomplètes, un acheteur ou un vendeur a du mal à savoir si le prix proposé est vraiment juste.",
+      en: "A property's price can vary a lot from one agency to another. Without a clear method and with incomplete comparisons, buyers and sellers struggle to know whether the proposed price is truly fair."
     },
     solution: {
-      fr: "Outil de scraping multi-sources (DVF gouvernemental + SeLoger via Puppeteer headless contournant le bot-shield DataDome) couplé à un algorithme statistique pondéré calculant un prix/m² avec score de confiance (1-5 étoiles). Analyse de quartier (transport, sécurité, écoles), carte interactive Leaflet et export PDF.",
-      en: "Multi-source scraping tool (government DVF + SeLoger via headless Puppeteer bypassing DataDome bot-shield) paired with a weighted statistical algorithm computing a price/m² with confidence score (1-5 stars). Neighborhood analysis (transport, safety, schools), interactive Leaflet map, and PDF export."
+      fr: "Estimia rassemble automatiquement les informations utiles depuis plusieurs sources pour proposer une estimation plus objective. L'utilisateur obtient un prix au m², un niveau de confiance, une vue du quartier et un rapport simple à consulter.",
+      en: "Estimia automatically gathers useful information from multiple sources to deliver a more objective valuation. Users get a price per square meter, a confidence level, a neighborhood overview, and a simple report to review."
     },
     impact: {
-      fr: "Valorisation objective en quelques secondes contre plusieurs jours pour un expert. Application déployée en production sur Railway. Réduction radicale du biais humain dans l'estimation immobilière.",
-      en: "Objective valuation in seconds vs. days for a human expert. App deployed to production on Railway. Radical reduction of human bias in property pricing."
+      fr: "Une estimation claire en quelques secondes au lieu de longues recherches manuelles. Le résultat est plus rapide, plus lisible et réduit fortement la part d'intuition dans la fixation du prix.",
+      en: "A clear valuation in seconds instead of long manual research. The result is faster, easier to understand, and significantly reduces guesswork in setting the price."
     },
     pitch: {
-      fr: "Remplacer l'intuition d'une agence par un modèle mathématique robuste, tout en rendant l'outil accessible à n'importe quel particulier non-expert.",
-      en: "Replacing agency gut-feeling with a robust mathematical model, while keeping the tool accessible to any non-expert individual."
+      fr: "Donner à chacun un moyen simple de vérifier si le prix d'un bien est cohérent, sans dépendre uniquement de l'avis d'une agence.",
+      en: "Give anyone a simple way to check whether a property's price makes sense, without relying only on an agency's opinion."
     },
-    link: "https://bozoimo-production.up.railway.app/",
+    link: "https://estimia.up.railway.app/",
+    video: "/estimia_showcase.mp4",
     logos: ["/logo/logo final.png"]
   },
   {
