@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { 
@@ -21,23 +21,9 @@ import {
   Wrench,
   LineChart,
   ChevronDown,
-  ShieldQuestion,
-  Search
+  ShieldQuestion
 } from 'lucide-react';
 
-// Game Imports
-import useGameState from './game/hooks/useGameState';
-import IntroSequence from './game/components/IntroSequence';
-import DossierHeader from './game/components/DossierHeader';
-import HeroClassified from './game/components/HeroClassified';
-import CaseBoard from './game/components/CaseBoard';
-import CaseModal from './game/components/CaseModal';
-import ProfileDossier from './game/components/ProfileDossier';
-import ContactTerminal from './game/components/ContactTerminal';
-import IntelProgress from './game/components/IntelProgress';
-import AchievementToast from './game/components/AchievementToast';
-import { projects as gameProjects } from './game/data/projects';
-import { translations as gameTranslations } from './game/data/translations';
 
 // Animation variants
 const fadeInUp = {
@@ -107,28 +93,6 @@ export default function App() {
   };
   const [openFaq, setOpenFaq] = useState(null);
 
-  // Game Mode State
-  const [isGameMode, setIsGameMode] = useState(false);
-  const [showGameIntro, setShowGameIntro] = useState(false);
-  const [selectedGameProject, setSelectedGameProject] = useState(null);
-  const gameState = useGameState();
-  const gameContent = gameTranslations?.[lang] || gameTranslations?.['fr'] || {};
-  const casesRef = useRef(null);
-
-  const handleStartGame = () => {
-    setIsGameMode(true);
-    setShowGameIntro(true);
-    window.scrollTo(0, 0);
-  };
-
-  const handleIntroComplete = useCallback(() => {
-    setShowGameIntro(false);
-  }, []);
-
-  const handleSelectCase = useCallback((project) => {
-    gameState.declassifyCase(project.id);
-    setSelectedGameProject(project);
-  }, [gameState]);
 
   // Chat AI State
   const [chatMessages, setChatMessages] = useState([]);
@@ -146,7 +110,7 @@ export default function App() {
   - Profil hybride : il comprend les enjeux métier ET sait construire des outils concrets. Pas juste consultant, pas juste dev.
   - Recherche une alternance (Data Analyst, Business Analyst, ou Consultant IA & Automation) pour Septembre 2026, rythme 1 semaine école / 3 semaines entreprise.
 
-  SES PROJETS (tous réels, tous livrés) :
+  SES PROJETS (cas réels livrés et benchmarks personnels explicitement signalés) :
   - IKORY : Automatisation des analyses immobilières via des agents IA et workflows n8n. Résultat : -4h de travail manuel par jour.
   - HACKATHON 3M (Malt x Mistral) : Système d'automatisation de qualification de leads. Finaliste du hackathon.
   - CARREFOUR : Dashboard interactif pour visualiser et optimiser les marges fournisseurs. +12% de visibilité sur les marges.
@@ -157,6 +121,7 @@ export default function App() {
   - BRITISH AIRWAYS ANALYSIS : Analyse de données aéronautiques et dashboard Looker Studio stratégique.
   - MERIDIAN : SaaS de recherche stratégique IA pour cabinets de conseil. Réduit 3 semaines de recherche à 3 minutes. Chaque conclusion est sourcée.
   - RISKSCOPE : Outil d'analyse de risque pour investisseurs PE. Génère un mémo de risque structuré (réputation, finances, ESG, réglementation, opérationnel) avec verdict Proceed/Pass en moins de 3 minutes.
+  - SEO / GEO CONTROL ROOM : Benchmark personnel SEO/GEO inspiré du footprint public de Pennylane. Ce n'est pas une mission client ; c'est un cas d'usage personnel construit sur données publiques pour montrer crawling, scoring et priorisation éditoriale.
 
   EUGENIA SCHOOL :
   - Bachelor IA Appliqué à l'Entreprise. Formation intensive mêlant Data, IA, stratégie business et développement.
@@ -166,6 +131,7 @@ export default function App() {
   - Langue : ${lang === 'fr' ? 'Français' : 'English'}.
   - Réponds toujours en lien avec Antoine, ses projets ou sa recherche d'alternance.
   - Si on demande un projet spécifique, donne des détails concrets (contexte, ce qui a été fait, résultat chiffré).
+  - Si on parle du benchmark SEO/GEO inspiré de Pennylane, précise toujours que ce n'était pas une mission client mais un projet personnel sur données publiques.
   - Si hors sujet, redirige poliment vers ses projets ou sa disponibilité.
   - Ne mentionne jamais les technologies utilisées sauf si on te le demande explicitement.
   - Format : phrases courtes, pas de bullet points excessifs, pas de formules creuses type "bien sûr !" ou "excellent question !".`;
@@ -291,6 +257,7 @@ export default function App() {
           resultLabel: "Résultat",
           roleLabel: "Poste occupé",
           sectorLabel: "Secteur",
+          scopeLabel: "Cadre du projet",
           githubLink: "GitHub du Projet",
           externalLink: "Voir le Projet"
         }
@@ -337,7 +304,7 @@ export default function App() {
           {
             q: "Comment suivre et optimiser mes marges ?",
             a: "Je construis des dashboards interactifs qui donnent une visibilité immédiate sur vos indicateurs clés — par produit, fournisseur ou canal. Fini les exports Excel manuels : chaque décision s'appuie sur une donnée fraîche et fiable.",
-            projectId: 3
+            projectId: 11
           },
           {
             q: "Comment produire des analyses stratégiques plus vite ?",
@@ -348,6 +315,11 @@ export default function App() {
             q: "Comment évaluer les risques avant une décision d'investissement ?",
             a: "Je construis des outils d'analyse qui croisent automatiquement des centaines de sources publiques pour évaluer une cible sous plusieurs angles — réputation, finances, réglementation. Le résultat : un mémo structuré avec un verdict clair, en quelques minutes plutôt qu'en plusieurs jours.",
             projectId: 10
+          },
+          {
+            q: "Comment benchmarker sa visibilité SEO / GEO face au marché ?",
+            a: "Je mets en place un benchmark qui crawl le web public, consolide les pages utiles, score la profondeur éditoriale et la citabilité IA, puis remonte les clusters et contenus à produire en priorité. Le résultat : une stratégie SEO / GEO pilotée par des signaux concrets, pas par de l'intuition.",
+            projectId: 12
           }
         ]
       },
@@ -422,6 +394,7 @@ export default function App() {
           resultLabel: "Result",
           roleLabel: "Role",
           sectorLabel: "Sector",
+          scopeLabel: "Project scope",
           githubLink: "Project GitHub",
           externalLink: "See Project"
         }
@@ -468,7 +441,7 @@ export default function App() {
           {
             q: "How to track and optimize margins?",
             a: "I build interactive dashboards that give instant visibility into your key metrics — by product, supplier, or channel. No more manual Excel exports: every decision is backed by fresh, reliable data.",
-            projectId: 3
+            projectId: 11
           },
           {
             q: "How to produce strategic analyses faster?",
@@ -479,6 +452,11 @@ export default function App() {
             q: "How to assess risk before an investment decision?",
             a: "I build analysis tools that automatically cross-reference hundreds of public sources to evaluate a target from multiple angles — reputation, financials, regulatory. The result: a structured memo with a clear verdict, in minutes rather than days.",
             projectId: 10
+          },
+          {
+            q: "How to benchmark SEO / GEO visibility against competitors?",
+            a: "I build a benchmark that crawls public pages, consolidates the useful corpus, scores editorial depth and AI citability, then surfaces the clusters and pages to produce first. The result: SEO / GEO decisions driven by evidence instead of guesswork.",
+            projectId: 12
           }
         ]
       },
@@ -606,7 +584,7 @@ export default function App() {
       logos: ["/logo/malt_logo_3M2.png", "/logo/Mistral-AI-Logo3M3.jpg", "/logo/Make-com-Logo_3M1.jpg"]
     },
     {
-      id: 3,
+      id: 11,
       title: { fr: "Dashboard Carrefour", en: "Carrefour Dashboard" },
       tagline: { fr: "Optimisation de marges", en: "Margin Optimization" },
       result: { fr: "+12% Visibilité", en: "+12% Visibility" },
@@ -872,6 +850,108 @@ export default function App() {
       link: "https://github.com/antoineMllt1/riskscope",
       video: "/Riskscope_PEforge.mp4",
       color: "bg-terracotta"
+    },
+    {
+      id: 12,
+      title: { fr: "SEO / GEO Control Room", en: "SEO / GEO Control Room" },
+      tagline: { fr: "Scraping et benchmark de visibilite", en: "Scraping and visibility benchmarking" },
+      result: { fr: "17 domaines benchmarkes", en: "17 domains benchmarked" },
+      resultType: "metric",
+      jobRole: "automation",
+      sector: { fr: "SEO / GEO / Fintech", en: "SEO / GEO / Fintech" },
+      contextTag: { fr: "Projet perso · benchmark public", en: "Personal benchmark · public data" },
+      engagementNote: {
+        fr: "Projet personnel construit a partir de sources publiques pour demontrer une stack SEO / GEO. Pennylane sert ici de cas d'usage benchmark ; ce n'etait pas une mission client.",
+        en: "Personal project built from public sources to demonstrate an SEO / GEO stack. Pennylane is only used here as a benchmark case study; this was not client work."
+      },
+      desc: {
+        fr: "Benchmark personnel SEO / GEO inspire du footprint public de Pennylane pour montrer une stack de crawl, scoring et priorisation contenu.",
+        en: "Personal SEO / GEO benchmark inspired by Pennylane's public footprint to showcase a crawl, scoring, and content-prioritization stack."
+      },
+      problem: {
+        fr: "Suivre la visibilite SEO et la citabilite IA d'un acteur fintech face a 16 concurrents demandait normalement des exports manuels, des lectures page par page et aucune priorisation fiable.",
+        en: "Tracking a fintech player's SEO visibility and AI citability against 16 competitors usually meant manual exports, page-by-page reviews, and no reliable prioritization."
+      },
+      solution: {
+        fr: "J'ai monte un crawler multi-domaines respectueux du robots.txt, une base SQLite/PostgreSQL-ready, un pipeline NLP qui score la profondeur editoriale et la citabilite GEO, puis un dashboard FastAPI / Next.js pour remonter clusters, ecarts et opportunites. Le stack integre aussi RSS et generation de briefs de contenu.",
+        en: "I built a multi-domain crawler that respects robots.txt, SQLite/PostgreSQL-ready storage, an NLP pipeline scoring editorial depth and GEO citability, then a FastAPI / Next.js dashboard to surface clusters, gaps, and opportunities. The stack also includes RSS ingestion and content-brief generation."
+      },
+      impact: {
+        fr: "Sur le dataset actuel : 17 domaines benchmarkes, 79 pages publiques analysees, 7 clusters SEO detectes et une premiere opportunite priorisee sur la facturation. Le benchmark devient un systeme continu au lieu d'une veille artisanale.",
+        en: "On the current dataset: 17 benchmarked domains, 79 public pages analyzed, 7 SEO clusters detected, and a first prioritized opportunity around invoicing. The benchmark becomes a continuous system instead of manual monitoring."
+      },
+      pitch: {
+        fr: "Montrer comment passer d'une veille SEO artisanale a une machine de scraping propre qui lit le web public, structure les signaux utiles et indique quoi produire en priorite.",
+        en: "Show how to move from ad hoc SEO monitoring to a clean scraping machine that reads the public web, structures useful signals, and tells you what to produce first."
+      },
+      link: "#",
+      color: "bg-navy",
+      logos: ["SEO", "GEO"]
+    },
+    {
+      id: 13,
+      title: { fr: "Hackathon PayFit", en: "PayFit Hackathon" },
+      tagline: { fr: "Pipeline SEO automatisé par IA", en: "AI-Powered SEO Content Pipeline" },
+      result: { fr: "Articles SEO auto-générés", en: "Auto-generated SEO articles" },
+      resultType: "metric",
+      jobRole: "automation",
+      sector: { fr: "RH / SaaS", en: "HR / SaaS" },
+      desc: {
+        fr: "Workflow n8n générant automatiquement des articles SEO optimisés pour le blog PayFit avec contrôle qualité IA intégré.",
+        en: "n8n workflow automatically generating SEO-optimized articles for the PayFit blog with built-in AI quality control."
+      },
+      problem: {
+        fr: "Produire des articles SEO de qualité pour le blog RH de PayFit demandait un effort rédactionnel considérable : recherche de mots-clés, rédaction experte, optimisation SEO et validation — un processus lent et difficilement scalable.",
+        en: "Producing quality SEO articles for PayFit's HR blog required considerable editorial effort: keyword research, expert writing, SEO optimization, and validation — a slow and hard-to-scale process."
+      },
+      solution: {
+        fr: "Construction d'un pipeline n8n complet en 5 étapes : collecte automatique de mots-clés RH depuis Google Sheets, génération d'articles via GPT-4o avec prompt engineering avancé, évaluation qualité par un second agent IA (score SEO, pertinence PayFit, qualité rédactionnelle), boucle de régénération si score < 70/100, et double publication Google Docs + HTML prêt CMS.",
+        en: "Built a complete 5-step n8n pipeline: automatic HR keyword collection from Google Sheets, article generation via GPT-4o with advanced prompt engineering, quality evaluation by a second AI agent (SEO score, PayFit relevance, writing quality), regeneration loop if score < 70/100, and dual publishing to Google Docs + CMS-ready HTML."
+      },
+      impact: {
+        fr: "Génération quotidienne automatisée d'articles SEO de qualité publication, avec contrôle qualité intégré garantissant un score minimum de 70/100 avant publication.",
+        en: "Automated daily generation of publication-quality SEO articles, with built-in quality control ensuring a minimum score of 70/100 before publishing."
+      },
+      pitch: {
+        fr: "Démontrer qu'un pipeline IA bien orchestré peut produire du contenu SEO de qualité professionnelle à l'échelle, sans sacrifier la pertinence ni le positionnement de marque.",
+        en: "Demonstrating that a well-orchestrated AI pipeline can produce professional-quality SEO content at scale, without sacrificing relevance or brand positioning."
+      },
+      link: "#",
+      image: "/Payfit_N8N.png",
+      color: "bg-terracotta/90",
+      logos: ["/logo/N8n-logo-new.svg.png"]
+    },
+    {
+      id: 14,
+      title: { fr: "BDD Licter × Fnac Darty", en: "BDD Licter × Fnac Darty" },
+      tagline: { fr: "Social Data Intelligence COMEX", en: "Social Data Intelligence COMEX" },
+      result: { fr: "Pipeline 100% automatisé", en: "100% automated pipeline" },
+      resultType: "metric",
+      jobRole: "data",
+      sector: { fr: "Retail / High-Tech / Social Intelligence", en: "Retail / High-Tech / Social Intelligence" },
+      desc: {
+        fr: "Pipeline complet de Social Data Intelligence pour Fnac Darty — de la donnée brute au dashboard stratégique COMEX, en 5 jours.",
+        en: "Full Social Data Intelligence pipeline for Fnac Darty — from raw data to COMEX-level strategic dashboard, in 5 days."
+      },
+      problem: {
+        fr: "Fnac Darty génère chaque jour des centaines de signaux — avis clients, mentions sociales, benchmarks face à Boulanger. Aucune équipe ne peut les lire manuellement. La direction n'a pas de vue temps réel sur sa réputation, son positionnement concurrentiel ni les irritants clients.",
+        en: "Fnac Darty generates hundreds of signals daily — customer reviews, social mentions, benchmarks against Boulanger. No team can read them manually. Leadership lacks real-time visibility into reputation, competitive positioning, and customer pain points."
+      },
+      solution: {
+        fr: "Construction d'un pipeline complet en 5 jours : scraping hybride (Python + Apify) sur TikTok, Trustpilot et Google Reviews, orchestration Make, analyse de sentiment via GPT-4o, clustering thématique par Machine Learning, stockage Supabase, et dashboard interactif 'Matrice de Bataille' couvrant les 3 piliers — Réputation/Crise, Benchmark Marché et Expérience Client.",
+        en: "Built a full pipeline in 5 days: hybrid scraping (Python + Apify) on TikTok, Trustpilot and Google Reviews, Make orchestration, sentiment analysis via GPT-4o, thematic clustering via Machine Learning, Supabase storage, and an interactive 'Battle Matrix' dashboard covering 3 pillars — Reputation/Crisis, Market Benchmark, and Customer Experience."
+      },
+      impact: {
+        fr: "Vue 360° Réputation / Benchmark / CX en temps réel présentée à un jury COMEX de 4 professionnels. Insights actionnables : top irritants SAV, share of voice vs Boulanger, alertes bad buzz automatisées.",
+        en: "Real-time 360° Reputation / Benchmark / CX view presented to a 4-professional COMEX jury. Actionable insights: top SAV irritants, share of voice vs Boulanger, automated bad buzz alerts."
+      },
+      pitch: {
+        fr: "Convaincre un jury de directions générales qu'un pipeline no-code bien orchestré peut remplacer des semaines d'analyse manuelle — en livrant des insights stratégiques défendables en moins de 5 jours.",
+        en: "Convincing a board-level jury that a well-orchestrated no-code pipeline can replace weeks of manual analysis — delivering defensible strategic insights in under 5 days."
+      },
+      link: "https://github.com/antoineMllt1/BDD_Licter_V34",
+      color: "bg-navy",
+      logos: ["/logo/N8n-logo-new.svg.png"]
     }
   ];
 
@@ -896,103 +976,6 @@ export default function App() {
     ref.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  if (isGameMode) {
-    return (
-      <div className="min-h-screen bg-void font-sans text-gray-200 selection:bg-gold/30 selection:text-gold">
-        {/* Subtle scan lines */}
-        <div className="scanline" />
-        <div className="noise" />
-
-        {/* Intro sequence */}
-        <AnimatePresence>
-          {showGameIntro && (
-            <IntroSequence content={gameContent.intro} onComplete={handleIntroComplete} />
-          )}
-        </AnimatePresence>
-
-        <DossierHeader 
-          content={gameContent.header}
-          lang={lang} 
-          setLang={setLang} 
-          clearanceLevel={gameState.clearanceLevel}
-          clearanceLabels={gameState.clearanceLabels}
-          declassifiedCount={gameState.declassifiedCases.size}
-          totalCases={gameState.totalCases}
-          onLangSwitch={gameState.recordLangSwitch}
-          onExit={() => setIsGameMode(false)} 
-        />
-
-        <main className="pt-20 pb-12 px-4 md:px-6 max-w-7xl mx-auto space-y-12">
-          {/* Hero Classified */}
-          <HeroClassified 
-            content={gameContent.hero} 
-            clearanceLevel={gameState.clearanceLevel}
-          />
-
-          {/* Intel Stats */}
-          <IntelProgress 
-            content={gameContent.intel}
-            intelPercent={gameState.intelPercent}
-            declassifiedCount={gameState.declassifiedCases.size}
-            totalCases={gameState.totalCases}
-            watchedVideos={gameState.watchedVideos.size}
-            clickedGithub={gameState.clickedGithub.size}
-            visitedContact={gameState.visitedContact}
-            switchedLang={gameState.switchedLang}
-          />
-
-          {/* Case Board (Projects) */}
-          <CaseBoard 
-            projects={gameProjects} 
-            lang={lang}
-            content={gameContent.cases}
-            declassifiedCases={gameState.declassifiedCases}
-            onSelectCase={handleSelectCase}
-            casesRef={casesRef}
-          />
-
-          {/* Profile Dossier (About) */}
-          <ProfileDossier 
-            content={gameContent.profile} 
-            isUnlocked={gameState.clearanceLevel >= 3}
-          />
-
-          {/* Secure Contact (Contact) */}
-          <ContactTerminal 
-            content={gameContent.contact} 
-            contactRef={contactRef}
-            onContactVisit={gameState.recordContactVisit}
-          />
-        </main>
-
-        {/* Modals & Overlays */}
-        <AnimatePresence>
-          {selectedGameProject && (
-            <CaseModal 
-              project={selectedGameProject} 
-              onClose={() => setSelectedGameProject(null)} 
-              lang={lang}
-              content={gameContent.modal}
-              onVideoWatch={gameState.recordVideoWatch}
-              onGithubClick={gameState.recordGithubClick}
-            />
-          )}
-        </AnimatePresence>
-
-        <AchievementToast 
-          achievement={gameState.achievementQueue[0]} 
-          lang={lang}
-          title={gameContent.achievements.title}
-          onDismiss={gameState.dismissAchievement}
-        />
-
-        <footer className="mt-20 py-8 border-t border-gold/10 text-center font-mono text-[10px] text-gold/40 tracking-widest uppercase">
-          {gameContent.footer.secure}
-        </footer>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-cream font-sans text-navy">
       {/* Sticky Progress Bar */}
@@ -1008,15 +991,6 @@ export default function App() {
             Antoine Millot<span className="text-terracotta">.</span>
           </div>
           <div className="flex items-center gap-4">
-            {/* Mobile Recruiter Button */}
-            <button 
-              onClick={() => scrollToSection(projectsRef)} 
-              className="xl:hidden flex items-center gap-1.5 text-terracotta font-bold text-xs bg-terracotta/5 px-3 py-1.5 rounded-full border border-terracotta/10"
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              {lang === 'fr' ? 'Filtres' : 'Filters'}
-            </button>
-
             {/* Language Switcher Moved Outside */}
             <div className="flex items-center gap-3 bg-navy/5 px-2 py-1 rounded-full border border-navy/10 scale-90 sm:scale-100">
               <div 
@@ -1040,20 +1014,6 @@ export default function App() {
             </div>
 
             <nav className="hidden xl:flex items-center gap-5 text-[13px] font-medium">
-              <button 
-                onClick={handleStartGame}
-                className="flex items-center gap-2 bg-navy text-white px-4 py-2 rounded-full hover:bg-terracotta transition-all group"
-              >
-                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                {content.hero.gameCta}
-              </button>
-              <button onClick={() => scrollToSection(projectsRef)} className="font-bold text-terracotta hover:text-navy transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta"></span>
-                </span>
-                {lang === 'fr' ? 'Filtres Jobs' : 'Job Filters'}
-              </button>
               <button onClick={() => scrollToSection(projectsRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.projects}</button>
               <button onClick={() => scrollToSection(finalContactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.contact}</button>
               <button onClick={() => scrollToSection(contactRef)} className="hover:text-terracotta transition-colors whitespace-nowrap">{content.nav.about}</button>
@@ -1089,13 +1049,6 @@ export default function App() {
             </motion.p>
             
             <motion.div variants={fadeInUp} className="flex flex-row flex-wrap gap-3">
-              <button
-                onClick={handleStartGame}
-                className="group flex items-center gap-2 bg-navy text-white px-5 py-3 rounded-full font-medium text-sm whitespace-nowrap hover:bg-terracotta transition-all hover:-translate-y-1"
-              >
-                <Search className="w-4 h-4 group-hover:rotate-12 transition-transform shrink-0" />
-                {content.hero.gameCta}
-              </button>
               <button
                 onClick={() => scrollToSection(projectsRef)}
                 className="group flex items-center gap-2 bg-terracotta text-white px-5 py-3 rounded-full font-medium text-sm whitespace-nowrap hover:bg-[#C25A3D] transition-all hover:-translate-y-1"
@@ -1255,13 +1208,7 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {[...projects].sort((a, b) => {
-            if (selectedRole) {
-              if (a.jobRole === selectedRole && b.jobRole !== selectedRole) return -1;
-              if (a.jobRole !== selectedRole && b.jobRole === selectedRole) return 1;
-            }
-            return 0;
-          }).map((project, index) => (
+          {projects.filter(p => !selectedRole || p.jobRole === selectedRole).map((project, index) => (
             <motion.div 
               layout
               key={project.id}
@@ -1314,6 +1261,11 @@ export default function App() {
                       'bg-emerald-50 text-emerald-700 border-emerald-200'
                     }`}>
                       {content.recruiter.roles[project.jobRole]}
+                    </span>
+                  )}
+                  {project.contextTag && (
+                    <span className="text-[10px] font-bold px-2 py-1 rounded-md border bg-amber-50 text-amber-700 border-amber-200">
+                      {project.contextTag[lang]}
                     </span>
                   )}
                 </div>
@@ -1407,32 +1359,41 @@ export default function App() {
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full blur-[80px] -z-0"></div>
           
           <div className="relative z-10">
-            <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6">Prêt à collaborer ?</h2>
+            <span className="inline-block text-[10px] uppercase tracking-widest font-bold text-terracotta bg-terracotta/10 border border-terracotta/20 px-4 py-1.5 rounded-full mb-4">
+              {lang === 'fr' ? 'Pour les recruteurs & RH' : 'For recruiters & HR'}
+            </span>
+            <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6">{lang === 'fr' ? 'Vous recrutez ?' : 'You\'re hiring?'}</h2>
             <p className="text-white/60 mb-12 max-w-xl mx-auto text-lg">
-              {lang === 'fr' ? "Discutons de vos besoins en automatisation et en IA pour transformer vos processus dès aujourd'hui." : "Let's discuss your automation and AI needs to transform your processes today."}
+              {lang === 'fr' ? "Disponible en alternance dès septembre 2026 — contactez-moi directement ou consultez mon profil LinkedIn." : "Available for apprenticeship from September 2026 — reach out directly or check my LinkedIn profile."}
             </p>
-            
+
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
-              <a 
-                href="mailto:amillot@eugeniaschool.com" 
+              <a
+                href="mailto:apjmillot@gmail.com"
                 className="group flex items-center gap-4 bg-white text-navy px-8 py-4 rounded-2xl font-bold hover:bg-terracotta hover:text-white transition-all hover:-translate-y-1 shadow-lg"
               >
                 <div className="w-10 h-10 rounded-full bg-navy/5 flex items-center justify-center group-hover:bg-white/20">
                   <Mail className="w-5 h-5 text-navy group-hover:text-white" />
                 </div>
-                amillot@eugeniaschool.com
+                <div className="text-left">
+                  <div className="text-[10px] font-normal opacity-60 leading-none mb-0.5">{lang === 'fr' ? 'M\'écrire directement' : 'Email me directly'}</div>
+                  <div>apjmillot@gmail.com</div>
+                </div>
               </a>
-              
-              <a 
-                href="https://www.linkedin.com/in/Antoine-Millot1" 
-                target="_blank" 
-                rel="noreferrer" 
+
+              <a
+                href="https://www.linkedin.com/in/Antoine-Millot1"
+                target="_blank"
+                rel="noreferrer"
                 className="group flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-2xl font-bold hover:bg-white hover:text-navy transition-all hover:-translate-y-1 shadow-lg"
               >
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-navy/10">
                   <Linkedin className="w-5 h-5 text-white group-hover:text-navy" />
                 </div>
-                LinkedIn Profile
+                <div className="text-left">
+                  <div className="text-[10px] font-normal opacity-60 leading-none mb-0.5">{lang === 'fr' ? 'Voir mon profil' : 'View my profile'}</div>
+                  <div>LinkedIn</div>
+                </div>
               </a>
             </div>
           </div>
@@ -1749,7 +1710,20 @@ export default function App() {
                     <p className="text-[10px] uppercase font-bold text-navy/40 tracking-widest mb-1">{content.projects.modal.sectorLabel}</p>
                     <p className="font-bold text-navy">{selectedProject.sector[lang]}</p>
                   </div>
+                  {selectedProject.contextTag && (
+                    <div className="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+                      <p className="text-[10px] uppercase font-bold text-amber-700/70 tracking-widest mb-1">{content.projects.modal.scopeLabel}</p>
+                      <p className="font-bold text-amber-800">{selectedProject.contextTag[lang]}</p>
+                    </div>
+                  )}
                 </div>
+
+                {selectedProject.engagementNote && (
+                  <div className="bg-amber-50/70 border border-amber-200 p-6 rounded-2xl">
+                    <p className="text-[10px] uppercase font-bold text-amber-700/70 tracking-widest mb-2">{content.projects.modal.scopeLabel}</p>
+                    <p className="text-amber-900 text-sm leading-relaxed">{selectedProject.engagementNote[lang]}</p>
+                  </div>
+                )}
 
                 <div className="bg-terracotta/5 border border-terracotta/10 p-6 rounded-2xl">
                   <h4 className="flex items-center gap-2 font-bold text-terracotta mb-3">

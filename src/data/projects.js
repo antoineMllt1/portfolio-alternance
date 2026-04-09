@@ -365,5 +365,106 @@ export const projects = [
     },
     link: "https://github.com/antoineMllt1/riskscope",
     video: "/Riskscope_PEforge.mp4"
+  },
+  {
+    id: 12,
+    caseNumber: "012",
+    title: { fr: "SEO / GEO Control Room", en: "SEO / GEO Control Room" },
+    tagline: { fr: "Scraping et benchmark de visibilite", en: "Scraping and visibility benchmarking" },
+    result: { fr: "17 domaines benchmarkes", en: "17 domains benchmarked" },
+    resultType: "metric",
+    jobRole: "automation",
+    sector: { fr: "SEO / GEO / Fintech", en: "SEO / GEO / Fintech" },
+    contextTag: { fr: "Projet perso · benchmark public", en: "Personal benchmark · public data" },
+    engagementNote: {
+      fr: "Projet personnel construit a partir de sources publiques pour demontrer une stack SEO / GEO. Pennylane sert ici de cas d'usage benchmark ; ce n'etait pas une mission client.",
+      en: "Personal project built from public sources to demonstrate an SEO / GEO stack. Pennylane is only used here as a benchmark case study; this was not client work."
+    },
+    desc: {
+      fr: "Benchmark personnel SEO / GEO inspire du footprint public de Pennylane pour montrer une stack de crawl, scoring et priorisation contenu.",
+      en: "Personal SEO / GEO benchmark inspired by Pennylane's public footprint to showcase a crawl, scoring, and content-prioritization stack."
+    },
+    problem: {
+      fr: "Suivre la visibilite SEO et la citabilite IA d'un acteur fintech face a 16 concurrents demandait normalement des exports manuels, des lectures page par page et aucune priorisation fiable.",
+      en: "Tracking a fintech player's SEO visibility and AI citability against 16 competitors usually meant manual exports, page-by-page reviews, and no reliable prioritization."
+    },
+    solution: {
+      fr: "J'ai monte un crawler multi-domaines respectueux du robots.txt, une base SQLite/PostgreSQL-ready, un pipeline NLP qui score la profondeur editoriale et la citabilite GEO, puis un dashboard FastAPI / Next.js pour remonter clusters, ecarts et opportunites. Le stack integre aussi RSS et generation de briefs de contenu.",
+      en: "I built a multi-domain crawler that respects robots.txt, SQLite/PostgreSQL-ready storage, an NLP pipeline scoring editorial depth and GEO citability, then a FastAPI / Next.js dashboard to surface clusters, gaps, and opportunities. The stack also includes RSS ingestion and content-brief generation."
+    },
+    impact: {
+      fr: "Sur le dataset actuel : 17 domaines benchmarkes, 79 pages publiques analysees, 7 clusters SEO detectes et une premiere opportunite priorisee sur la facturation. Le benchmark devient un systeme continu au lieu d'une veille artisanale.",
+      en: "On the current dataset: 17 benchmarked domains, 79 public pages analyzed, 7 SEO clusters detected, and a first prioritized opportunity around invoicing. The benchmark becomes a continuous system instead of manual monitoring."
+    },
+    pitch: {
+      fr: "Montrer comment passer d'une veille SEO artisanale a une machine de scraping propre qui lit le web public, structure les signaux utiles et indique quoi produire en priorite.",
+      en: "Show how to move from ad hoc SEO monitoring to a clean scraping machine that reads the public web, structures useful signals, and tells you what to produce first."
+    },
+    link: "#",
+    logos: ["SEO", "GEO"]
+  },
+  {
+    id: 14,
+    caseNumber: "014",
+    title: { fr: "Licter", en: "Licter" },
+    tagline: { fr: "À compléter", en: "To be filled" },
+    result: { fr: "À compléter", en: "To be filled" },
+    resultType: "metric",
+    jobRole: "automation",
+    sector: { fr: "À compléter", en: "To be filled" },
+    desc: {
+      fr: "À compléter.",
+      en: "To be filled."
+    },
+    problem: {
+      fr: "À compléter.",
+      en: "To be filled."
+    },
+    solution: {
+      fr: "À compléter.",
+      en: "To be filled."
+    },
+    impact: {
+      fr: "À compléter.",
+      en: "To be filled."
+    },
+    pitch: {
+      fr: "À compléter.",
+      en: "To be filled."
+    },
+    link: "#",
+    logos: []
+  },
+  {
+    id: 13,
+    caseNumber: "013",
+    title: { fr: "Hackathon PayFit", en: "PayFit Hackathon" },
+    tagline: { fr: "Pipeline SEO automatisé par IA", en: "AI-Powered SEO Content Pipeline" },
+    result: { fr: "Articles SEO auto-générés", en: "Auto-generated SEO articles" },
+    resultType: "metric",
+    jobRole: "automation",
+    sector: { fr: "RH / SaaS", en: "HR / SaaS" },
+    desc: {
+      fr: "Workflow n8n générant automatiquement des articles SEO optimisés pour le blog PayFit avec contrôle qualité IA intégré.",
+      en: "n8n workflow automatically generating SEO-optimized articles for the PayFit blog with built-in AI quality control."
+    },
+    problem: {
+      fr: "Produire des articles SEO de qualité pour le blog RH de PayFit demandait un effort rédactionnel considérable : recherche de mots-clés, rédaction experte, optimisation SEO et validation — un processus lent et difficilement scalable.",
+      en: "Producing quality SEO articles for PayFit's HR blog required considerable editorial effort: keyword research, expert writing, SEO optimization, and validation — a slow and hard-to-scale process."
+    },
+    solution: {
+      fr: "Construction d'un pipeline n8n complet en 5 étapes : collecte automatique de mots-clés RH depuis Google Sheets, génération d'articles via GPT-4o avec prompt engineering avancé, évaluation qualité par un second agent IA (score SEO, pertinence PayFit, qualité rédactionnelle), boucle de régénération si score < 70/100, et double publication Google Docs + HTML prêt CMS.",
+      en: "Built a complete 5-step n8n pipeline: automatic HR keyword collection from Google Sheets, article generation via GPT-4o with advanced prompt engineering, quality evaluation by a second AI agent (SEO score, PayFit relevance, writing quality), regeneration loop if score < 70/100, and dual publishing to Google Docs + CMS-ready HTML."
+    },
+    impact: {
+      fr: "Génération quotidienne automatisée d'articles SEO de qualité publication, avec contrôle qualité intégré garantissant un score minimum de 70/100 avant publication.",
+      en: "Automated daily generation of publication-quality SEO articles, with built-in quality control ensuring a minimum score of 70/100 before publishing."
+    },
+    pitch: {
+      fr: "Démontrer qu'un pipeline IA bien orchestré peut produire du contenu SEO de qualité professionnelle à l'échelle, sans sacrifier la pertinence ni le positionnement de marque.",
+      en: "Demonstrating that a well-orchestrated AI pipeline can produce professional-quality SEO content at scale, without sacrificing relevance or brand positioning."
+    },
+    link: "#",
+    logos: ["/logo/N8n-logo-new.svg.png", "/logo/payfit_logo.png"]
   }
 ];
