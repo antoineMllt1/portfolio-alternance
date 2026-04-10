@@ -1,8 +1,16 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+function requireApiKey() {
+  const apiKey = process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("Missing GOOGLE_API_KEY or VITE_GEMINI_API_KEY in the environment.");
+  }
+  return apiKey;
+}
+
 async function verify() {
-  const genAI = new GoogleGenerativeAI("AIzaSyCHIZff3oyGRNiGJaxfIBf1OdLoabG76kQ");
-  
+  const genAI = new GoogleGenerativeAI(requireApiKey());
+
   // Try exactly what user suggested or similar working aliases
   const tests = [
     { name: "gemini-flash-latest", version: "v1beta", sys: true },

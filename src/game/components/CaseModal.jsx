@@ -172,7 +172,20 @@ export default function CaseModal({
                 <p className="font-mono text-[9px] text-gold/40 tracking-wider mb-0.5">{content.sectorLabel}</p>
                 <p className="font-mono text-sm font-bold text-white">{project.sector[lang]}</p>
               </div>
+              {project.contextTag && (
+                <div className="bg-gold/10 border border-gold/20 px-4 py-2 rounded-lg">
+                  <p className="font-mono text-[9px] text-gold/40 tracking-wider mb-0.5">{content.scopeLabel}</p>
+                  <p className="font-mono text-sm font-bold text-gold">{project.contextTag[lang]}</p>
+                </div>
+              )}
             </div>
+
+            {project.engagementNote && (
+              <div className="bg-gold/5 border border-gold/10 p-5 rounded-xl">
+                <h4 className="font-mono text-xs font-bold text-gold tracking-wider mb-3">{content.scopeLabel}</h4>
+                <p className="text-white/60 text-sm leading-relaxed">{project.engagementNote[lang]}</p>
+              </div>
+            )}
 
             {/* Field Notes */}
             <div className="bg-gold/5 border border-gold/10 p-5 rounded-xl">
