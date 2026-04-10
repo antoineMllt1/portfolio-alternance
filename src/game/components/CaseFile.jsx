@@ -48,7 +48,11 @@ export default function CaseFile({ project, lang, content, isDeclassified, onDec
           <div className="flex gap-2 mb-3">
             {project.logos.map((logo, i) => (
               <div key={i} className="bg-white/90 p-1 rounded h-7 flex items-center justify-center min-w-[1.8rem]">
-                <img src={logo} alt="" className="h-full w-auto object-contain" />
+                {logo.includes('.') ? (
+                  <img src={logo} alt="" className="h-full w-auto object-contain" />
+                ) : (
+                  <span className="font-serif font-black text-void text-[10px] tracking-tight leading-none">{logo}</span>
+                )}
               </div>
             ))}
           </div>
@@ -59,6 +63,13 @@ export default function CaseFile({ project, lang, content, isDeclassified, onDec
           {project.title[lang]}
         </h3>
         <p className="text-white/40 text-sm mb-4">{project.tagline[lang]}</p>
+        {project.contextTag && (
+          <div className="mb-4">
+            <span className="inline-flex items-center rounded border border-gold/20 bg-gold/10 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-gold">
+              {project.contextTag[lang]}
+            </span>
+          </div>
+        )}
 
         {/* Result badge */}
         <div className="flex items-center justify-between">

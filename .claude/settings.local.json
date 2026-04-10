@@ -12,7 +12,13 @@
       "Bash(gh api:*)",
       "Bash(python3 -c \"import sys, base64; print\\(base64.b64decode\\(sys.stdin.read\\(\\)\\).decode\\(\\)\\)\")",
       "Bash(python3 -c \"import sys, base64; content = base64.b64decode\\(sys.stdin.read\\(\\)\\).decode\\(''''utf-8''''\\); sys.stdout.buffer.write\\(content.encode\\(''''utf-8''''\\)\\)\")",
-      "Bash(python3 -c \"import sys, base64; sys.stdout.buffer.write\\(base64.b64decode\\(sys.stdin.read\\(\\)\\)\\)\")"
+      "Bash(python3 -c \"import sys, base64; sys.stdout.buffer.write\\(base64.b64decode\\(sys.stdin.read\\(\\)\\)\\)\")",
+      "mcp__c1fc4002-5f49-5f9d-a4e5-93c4ef5d6a75__google_drive_search",
+      "mcp__c1fc4002-5f49-5f9d-a4e5-93c4ef5d6a75__google_drive_fetch",
+      "Read(//c/Users/apjmi/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/4966fda9-4a2e-4b73-8152-96524b368246/4b108e9f-7e13-4a79-835b-fa53b6aaaed9/skills/xlsx/**)",
+      "Bash(python -c \":*)",
+      "Bash(pip install:*)",
+      "Bash(python:*)"
     ]
   }
 }
