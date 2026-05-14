@@ -952,6 +952,39 @@ export default function App() {
       link: "https://github.com/antoineMllt1/BDD_Licter_V34",
       color: "bg-navy",
       logos: ["/logo/N8n-logo-new.svg.png"]
+    },
+    {
+      id: 15,
+      title: { fr: "SpendMap", en: "SpendMap" },
+      tagline: { fr: "Intelligence dépenses par RAG & Graph", en: "Expense Intelligence via RAG & Graph" },
+      result: { fr: "Analyse en langage naturel", en: "Natural language analytics" },
+      resultType: "metric",
+      jobRole: "automation",
+      sector: { fr: "Finance / IA", en: "Finance / AI" },
+      desc: {
+        fr: "Système d'intelligence dépenses combinant ingestion automatique, clustering IA, base de graphes Neo4j et chatbot RAG pour interroger ses dépenses en langage naturel.",
+        en: "Expense intelligence system combining automated ingestion, AI clustering, Neo4j graph database, and a RAG chatbot to query expenses in natural language."
+      },
+      problem: {
+        fr: "Dans un grand groupe, chaque entité gère ses factures séparément — formats différents, outils différents, aucune vue consolidée. Impossible de comparer les postes de dépenses entre filiales ou d'identifier les fournisseurs communs sans un travail manuel considérable.",
+        en: "In a large group, each entity manages its invoices separately — different formats, different tools, no consolidated view. Comparing expense categories across subsidiaries or identifying shared suppliers requires considerable manual work."
+      },
+      solution: {
+        fr: "Architecture n8n en 4 pipelines : (1) ingestion PDF avec extraction IA et embedding Gemini, (2) clustering automatique des dépenses avec labellisation par Gemini, (3) synchronisation vers une base de graphes Neo4j pour explorer les relations fournisseurs, (4) chatbot RAG conversationnel (SpendMap Agent) qui traduit les questions en requêtes SQL pour interroger les dépenses en langage naturel.",
+        en: "n8n architecture with 4 pipelines: (1) PDF ingestion with AI extraction and Gemini embedding, (2) automatic expense clustering with Gemini labeling, (3) sync to a Neo4j graph database for supplier relationship exploration, (4) conversational RAG chatbot (SpendMap Agent) that translates questions into SQL queries to search expenses in natural language."
+      },
+      impact: {
+        fr: "Toutes les factures du groupe centralisées et interrogeables instantanément. Un directeur financier peut demander « Quelle filiale dépense le plus en logistique ? » ou « Quels fournisseurs sont communs à 3+ entités ? » et obtenir une réponse sourcée en secondes.",
+        en: "All group invoices centralized and instantly queryable. A CFO can ask 'Which subsidiary spends the most on logistics?' or 'Which suppliers are shared across 3+ entities?' and get a sourced answer in seconds."
+      },
+      pitch: {
+        fr: "Centraliser les factures de plusieurs entités d'un même groupe dans une base unique pour permettre une analyse transversale — identifier qui dépense le plus, dans quel domaine, et piloter les coûts à l'échelle du groupe.",
+        en: "Centralize invoices from multiple entities within a group into a single database to enable cross-entity analysis — identify who spends the most, in which areas, and manage costs at group level."
+      },
+      link: "#",
+      image: "/spendmap_n8n.png",
+      color: "bg-terracotta",
+      logos: ["/logo/N8n-logo-new.svg.png"]
     }
   ];
 
